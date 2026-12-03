@@ -1,5 +1,9 @@
 # BranchKit
 
+[![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-8a4fff)](docs/kiro-evidence/README.md)
+
+Built with Kiro: spec, steering, CLI task runs, an agent hook and a review pass. The record is in [docs/kiro-evidence/](docs/kiro-evidence/README.md).
+
 A skeleton for **stop-aware decision flows**. A designer assembles a procedure from blocks. One deterministic engine runs it. Every condition has three exits (yes / no / **unknown**), so missing information never silently passes to "ready".
 
 - `editor/`: block editor (Blockly) with connector lines, lint panel and Test_Run trace.
@@ -56,10 +60,13 @@ No runtime LLM calls, model training, eligibility, coverage, payout or fraud dec
 
 ## How Kiro was used
 
+The full record is in [`docs/kiro-evidence/README.md`](docs/kiro-evidence/README.md): a timeline of every Kiro session (IDE and CLI) with a readable transcript of each in `docs/kiro-evidence/sessions/`, and the raw CLI logs.
+
 - **Spec**: generated in the Kiro IDE (requirements-first) from `docs/PRD.md`; requirements, design and tasks are in `.kiro/specs/branchkit/`. The implementation follows its task list.
 - **Steering**: `.kiro/steering/` (`product.md`, `blocks.md`, `safety.md`) holds the product, block grammar and safety rules.
-- **CLI task runs**: Kiro CLI sessions executed spec tasks. Their logs are in `docs/kiro-evidence/` (`cli-run-01-core.log`, `cli-run-02-editor-apps.log`, `cli-run-03-polish-docs.log`, `cli-run-04-layout.log`). Runs 03 and 04 fixed problems found when the built pages were reviewed in a headless browser.
+- **CLI task runs**: Kiro CLI sessions executed spec tasks. Their logs are in `docs/kiro-evidence/` (`cli-run-01-core.log`, `cli-run-02-editor-apps.log`, `cli-run-03-polish-docs.log`, `cli-run-04-layout.log`, `cli-run-05-review.log`). Runs 03 and 04 fixed problems found when the built pages were reviewed in a headless browser.
 - **Agent hook**: `.kiro/hooks/lint-and-invariants-on-save.kiro.hook`. On save of `flows/*.json` or `core/**/*.js` it asks the agent to run `npm run lint:flows` and `npm run test:invariants` and propose a fix on failure. Recorded run: an `unknown` exit in the dinner flow was pointed at `Stop: Ready`; the hook fired, Kiro reported the L2 leak, proposed restoring the exit, applied it after approval, and the re-triggered hook reported both checks passing. Transcript: `docs/kiro-evidence/hook-run-01.md`.
+- **Review 01**: a Kiro CLI review pass before submission, written up in [`docs/kiro-evidence/review-01.md`](docs/kiro-evidence/review-01.md) (log: `cli-run-05-review.log`). It found that the engine could report READY at `Stop: Ready` for a flow that skips a required-fact check, fixed it with tests, and also fixed lost focus after edits in the two apps and missing accessible labels. Nits it left are listed there.
 
 ## Provenance
 

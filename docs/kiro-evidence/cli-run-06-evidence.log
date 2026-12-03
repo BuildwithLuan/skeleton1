@@ -1,0 +1,114 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+Use a message file instead of a heredoc.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Update row 01 and the main README.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both commits are on `main`, and the working tree is clean. I did not push, change git config or remotes, or use the network.
+
+| Commit | SHA | Contents |
+|---|---|---|
+| 1 | `3ef94bbe27b37a545aa60b2c74326a24ad4b9d06` | Review fixes: engine `Stop_Ready` backstop, new `apps/shared/render.js`, accessible labels, tests, `review-01.md`, `cli-run-05-review.log` |
+| 2 | `c2b66a47d46a051b547e8f03cbbff3d25cbde983` | `docs/kiro-evidence/sessions/` (9 transcripts), `docs/kiro-evidence/README.md`, `cli-run-06-evidence.log`, `README.md` changes |
+
+**Checks:** `npm test` (15 files, 121 tests), `npm run test:invariants`, `npm run lint:flows` (0 findings) and `npm run build` all passed. The build only prints the known chunk-size warning. I ran them before the commits. After that I changed only docs and README, so I did not re-run them.
+
+- **Transcripts:** each has the input prompt, every command with truncated output, file edits, spec task updates and the messages Kiro showed. Reasoning entries are not exported. The repo path is `<repo>`, the home directory is `~`, and the user name is `<user>`. I scanned the output for emails, tokens, keys, auth headers and absolute paths and found none.
+- **Timestamps:** filenames and the timeline use UTC, which matches the session logs. The `.log` files carry local time (UTC+9), so they appear nine hours later.
+- **Index:** the evidence `README.md` has the timeline, an explanation of how the spec, steering, hook and review-01 fit together, and the review-01 findings F1 to F4 that were fixed.
+- **Not exported:** the current session, `sess_b1a99f32`. It was still running, so its log is incomplete. It is listed in the index and linked to `cli-run-06-evidence.log`.
+- **Hook-run session with no work:** `sess_0a2be81f` (`20261203-0546-hook-run-lint-pass.md`) is exported but made no file changes. An unrelated later message in that chat was removed from the export.
+- **Interrupted task:** the IDE spec run ended with the task 3.2 sub-agent interrupted. CLI run 01 finished that task, and the index says so.
+- **Root `README.md`:** it now has the "Built with Kiro" badge and line at the top, and its "How Kiro was used" section points to the evidence README and `review-01.md`. The Provenance section is unchanged.
+- **Badge image:** it loads from img.shields.io, so it needs the network when someone views the README.
