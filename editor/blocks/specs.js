@@ -13,13 +13,6 @@ export const EXIT_KIND = Object.freeze({
   unknown: "unknown",
 });
 
-export const EXIT_COLOR = Object.freeze({
-  next: "#ffd27f",
-  yes: "#7bd88f",
-  no: "#ff8a80",
-  unknown: "#cfd8dc",
-});
-
 /** Flow block type -> Blockly type, colour and exits. */
 export const BLOCK_SPECS = Object.freeze({
   Start: { blockly: "branch_start", label: "Start", colour: "#c25b00", exits: ["next"], prefix: "start" },
@@ -31,6 +24,5 @@ export const BLOCK_SPECS = Object.freeze({
   Stop_Ready: { blockly: "branch_stop_ready", label: "Stop: Ready", colour: "#2f7d4f", exits: [], prefix: "ready" },
 });
 
-export const FLOW_TYPES = Object.freeze(Object.keys(BLOCK_SPECS));
 export const BLOCKLY_TO_FLOW = Object.freeze(Object.fromEntries(Object.entries(BLOCK_SPECS).map(([t, s]) => [s.blockly, t])));
 export const exitFieldName = (exit) => `EXIT_${exit}`;

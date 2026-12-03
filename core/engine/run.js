@@ -10,7 +10,7 @@
 // produces it). Otherwise review is null.
 import { protocol, Status, makeEngineResult, makeTraceEntry, unknown as unknownFact } from "../model/index.js";
 import { validateFlow } from "../schema/index.js";
-import { parse, evaluate } from "../expr/index.js";
+import { parse, evaluate, factIdsOf } from "../expr/index.js";
 
 /** Thrown when a Flow is rejected (schema error) or cannot be walked (structure error). */
 export class FlowError extends Error {
@@ -43,13 +43,6 @@ const refsOf = (facts, ids) => {
   return out;
 };
 
-function collectFactIds(e, acc = []) {
-  if (e.type === "And" || e.type === "Or") { collectFactIds(e.left, acc); collectFactIds(e.right, acc); }
-  else if (e.type === "Not") collectFactIds(e.operand, acc);
-  else if (!acc.includes(e.factId)) acc.push(e.factId);
-  return acc;
-}
-
 const sameLiteral = (a, b) => a.kind === b.kind && a.value === b.value;
 
 function conflictOutcome(block, facts) {
@@ -62,6 +55,45 @@ function conflictOutcome(block, facts) {
   return allSame
     ? { exit: "agree", keys, reason: `${block.factId}: all ${keys.length} source values are equal` }
     : { exit: "conflict", keys, reason: `${block.factId}: source values differ` };
+}
+
+/** Normalised facts: every raw fact cleaned, every Ask_Fact and Conflict_Check source key present (UNKNOWN by default). */
+function prepareFacts(flow, rawFacts) {
+  const facts = {};
+  for (const id of Object.keys(rawFacts ?? {})) facts[id] = normalizeFact(rawFacts[id]);
+  for (const b of Object.values(flow.blocks)) {
+    if (b.type === "Ask_Fact" && !facts[b.id]) facts[b.id] = unknownFact();
+    if (b.type === "Conflict_Check") for (const s of b.sources) { const k = conflictKey(b.factId, s); if (!facts[k]) facts[k] = unknownFact(); }
+  }
+  return facts;
+}
+
+/** Required Ask_Fact ids that are not resolved (deduplicated, in declaration order). */
+function unresolvedRequiredFacts(flow, facts) {
+  const ids = Object.values(flow.blocks)
+    .filter((b) => b.type === "Ask_Fact" && b.required && !isResolved(facts[b.id], b.absentAllowed))
+    .map((b) => b.id);
+  return [...new Set(ids)];
+}
+
+/** Evaluate an If block: the exit to take, the reason text and the facts read. */
+function ifOutcome(block, blockId, lookup) {
+  let t = "unknown", ids = [], reason = "empty expression";
+  if (block.expression.trim() !== "") {
+    const p = parse(block.expression);
+    if (!p.ok) throw new FlowError("schema", `blocks.${blockId}.expression`, p.error.message);
+    t = evaluate(p.expr, lookup);
+    ids = factIdsOf(p.expr);
+    reason = `${block.expression} -> ${t}`;
+  }
+  const exit = t === "true" ? "yes" : t === "false" ? "no" : "unknown";
+  return { exit, reason, ids };
+}
+
+/** Review survives only while inputRevision, packVersion and flowVersion all match; only a READY walk becomes REVIEWED. */
+function settleReview(rv, status, current) {
+  const matches = rv && rv.inputRevision === current.inputRevision && rv.packVersion === current.packVersion && rv.flowVersion === current.flowVersion;
+  return matches && status === Status.READY ? { review: { ...rv }, status: Status.REVIEWED } : { review: null, status };
 }
 
 /**
@@ -77,17 +109,9 @@ export function run(flowJson, rawFacts, context) {
   const flow = v.flow;
   const { packId, packVersion, inputRevision } = context;
 
-  const facts = {};
-  for (const id of Object.keys(rawFacts ?? {})) facts[id] = normalizeFact(rawFacts[id]);
-  for (const id of Object.keys(flow.blocks)) {
-    const b = flow.blocks[id];
-    if (b.type === "Ask_Fact" && !facts[b.id]) facts[b.id] = unknownFact();
-  }
+  const facts = prepareFacts(flow, rawFacts);
   const factOf = (id) => facts[id] ?? unknownFact();
   const lookup = new Proxy(facts, { get: (t, k) => (typeof k === "string" ? factOf(k) : t[k]) });
-  for (const b of Object.values(flow.blocks)) {
-    if (b.type === "Conflict_Check") for (const s of b.sources) { const k = conflictKey(b.factId, s); if (!facts[k]) facts[k] = unknownFact(); }
-  }
 
   const trace = [];
   const visited = new Set();
@@ -95,6 +119,13 @@ export function run(flowJson, rawFacts, context) {
   let status = null;
   let cur = flow.start;
   let lastRefs = [];
+
+  const stop = (block, reason, newStatus, missing) => {
+    const entry = makeTraceEntry(cur, "stop", reason, { ruleId: block.type, evidenceRefs: lastRefs });
+    if (missing) entry.missing = missing;
+    trace.push(entry);
+    status = newStatus;
+  };
 
   while (status === null) {
     const block = flow.blocks[cur];
@@ -121,16 +152,8 @@ export function run(flowJson, rawFacts, context) {
         break;
       }
       case "If": {
-        let t = "unknown", ids = [], reason = "empty expression";
-        if (block.expression.trim() !== "") {
-          const p = parse(block.expression);
-          if (!p.ok) throw new FlowError("schema", `blocks.${cur}.expression`, p.error.message);
-          t = evaluate(p.expr, lookup);
-          ids = collectFactIds(p.expr);
-          reason = `${block.expression} -> ${t}`;
-        }
-        const exit = t === "true" ? "yes" : t === "false" ? "no" : "unknown";
-        next(exit, reason, refsOf(facts, ids), block.exits[exit]);
+        const o = ifOutcome(block, cur, lookup);
+        next(o.exit, o.reason, refsOf(facts, o.ids), block.exits[o.exit]);
         break;
       }
       case "Conflict_Check": {
@@ -139,36 +162,22 @@ export function run(flowJson, rawFacts, context) {
         break;
       }
       case "Stop_Request_Input": {
-        const unresolved = (id, absentAllowed) => !isResolved(factOf(id), absentAllowed);
+        const unresolved = (a) => !isResolved(factOf(a.id), a.absentAllowed);
         const allowed = Object.fromEntries(askedRequired.map((a) => [a.id, a.absentAllowed]));
-        let missing = block.missing.filter((id) => unresolved(id, allowed[id] === true));
-        if (missing.length === 0) missing = askedRequired.filter((a) => unresolved(a.id, a.absentAllowed)).map((a) => a.id);
-        const entry = makeTraceEntry(cur, "stop", `waiting for input: ${missing.join(", ") || "none named"}`, { ruleId: block.type, evidenceRefs: lastRefs });
-        entry.missing = missing;
-        trace.push(entry);
-        status = Status.WAITING_INPUT;
+        let missing = block.missing.filter((id) => !isResolved(factOf(id), allowed[id] === true));
+        if (missing.length === 0) missing = askedRequired.filter(unresolved).map((a) => a.id);
+        stop(block, `waiting for input: ${missing.join(", ") || "none named"}`, Status.WAITING_INPUT, missing);
         break;
       }
       case "Stop_Escalate":
-        trace.push(makeTraceEntry(cur, "stop", `escalated to ${block.handoffTarget}`, { ruleId: block.type, evidenceRefs: lastRefs }));
-        status = Status.ESCALATED;
+        stop(block, `escalated to ${block.handoffTarget}`, Status.ESCALATED);
         break;
       case "Stop_Ready": {
         // Fail-closed backstop (Req 2.8, 4.5): a flow that fails lint L4 must still never report READY
         // while a required fact is unresolved. Lint-clean flows never take this branch.
-        const unresolvedRequired = Object.values(flow.blocks)
-          .filter((b) => b.type === "Ask_Fact" && b.required && !isResolved(factOf(b.id), b.absentAllowed))
-          .map((b) => b.id)
-          .filter((id, i, all) => all.indexOf(id) === i);
-        if (unresolvedRequired.length > 0) {
-          const entry = makeTraceEntry(cur, "stop", `ready withheld: required fact(s) unresolved: ${unresolvedRequired.join(", ")}`, { ruleId: block.type, evidenceRefs: lastRefs });
-          entry.missing = unresolvedRequired;
-          trace.push(entry);
-          status = Status.WAITING_INPUT;
-          break;
-        }
-        trace.push(makeTraceEntry(cur, "stop", "ready: all required facts satisfied", { ruleId: block.type, evidenceRefs: lastRefs }));
-        status = Status.READY;
+        const missing = unresolvedRequiredFacts(flow, facts);
+        if (missing.length > 0) stop(block, `ready withheld: required fact(s) unresolved: ${missing.join(", ")}`, Status.WAITING_INPUT, missing);
+        else stop(block, "ready: all required facts satisfied", Status.READY);
         break;
       }
       default:
@@ -176,12 +185,6 @@ export function run(flowJson, rawFacts, context) {
     }
   }
 
-  const rv = context.review ?? null;
-  const matches = rv && rv.inputRevision === inputRevision && rv.packVersion === packVersion && rv.flowVersion === flow.flowVersion;
-  let review = null;
-  if (matches && status === Status.READY) {
-    review = { ...rv };
-    status = Status.REVIEWED;
-  }
-  return makeEngineResult({ packId, packVersion, flowId: flow.flowId, flowVersion: flow.flowVersion, inputRevision, facts, status, trace, review });
+  const settled = settleReview(context.review ?? null, status, { inputRevision, packVersion, flowVersion: flow.flowVersion });
+  return makeEngineResult({ packId, packVersion, flowId: flow.flowId, flowVersion: flow.flowVersion, inputRevision, facts, status: settled.status, trace, review: settled.review });
 }

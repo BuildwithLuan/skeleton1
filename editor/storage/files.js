@@ -1,9 +1,9 @@
 // Export, import and browser storage over one format: validated Flow JSON.
 import { validateFlow } from "../../core/schema/index.js";
 
-export const STORAGE_KEY = "branchkit.editor.flow";
+const STORAGE_KEY = "branchkit.editor.flow";
 
-export const serializeFlow = (flow) => JSON.stringify(flow, null, 2);
+const serializeFlow = (flow) => JSON.stringify(flow, null, 2);
 
 /** Parse text and validate with core/schema. Never throws. */
 export function parseFlowText(text) {

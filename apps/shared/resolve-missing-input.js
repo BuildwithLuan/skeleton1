@@ -16,7 +16,7 @@ export function listOutstanding(result, flow) {
 }
 
 /** Typed literal from entered text: ISO date or string. */
-export const literalFromText = (text) => (DATE.test(text) ? { kind: "date", value: text } : { kind: "string", value: text });
+const literalFromText = (text) => (DATE.test(text) ? { kind: "date", value: text } : { kind: "string", value: text });
 
 /**
  * Reject empty or whitespace-only answers (case unchanged), else applyEdit.

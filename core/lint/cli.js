@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { validateFlow } from "../schema/index.js";
 import { lint } from "./index.js";
 
-export function lintFile(file) {
+function lintFile(file) {
   let json;
   try {
     json = JSON.parse(readFileSync(file, "utf8"));

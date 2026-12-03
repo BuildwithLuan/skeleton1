@@ -1,5 +1,5 @@
 // Small synthetic menu. Matching uses pantry words and cuisine preference only.
-export const MENU = Object.freeze([
+const MENU = Object.freeze([
   { name: "Bean and rice bowl", cuisine: "mexican", ingredients: ["rice", "beans", "onion"] },
   { name: "Tomato pasta", cuisine: "italian", ingredients: ["pasta", "tomato", "garlic"] },
   { name: "Vegetable curry", cuisine: "indian", ingredients: ["potato", "onion", "spices"] },
