@@ -1,0 +1,41 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I committed the change on `main` as `6796ca741952c4e99e5f5d3765712e60b6c6818b`. I didn't push, and I didn't touch git config or remotes.
+
+The workflow diff is:
+
+```diff
+-      - uses: actions/checkout@v4
+-      - uses: actions/setup-node@v4
++      - uses: actions/checkout@v7
++      - uses: actions/setup-node@v7
+         with:
+           node-version: 22
+           cache: npm
+@@
+-      - uses: actions/configure-pages@v5
+-      - uses: actions/upload-pages-artifact@v3
++      - uses: actions/configure-pages@v6
++      - uses: actions/upload-pages-artifact@v5
+         with:
+           path: dist
+@@
+-        uses: actions/deploy-pages@v4
++        uses: actions/deploy-pages@v5
+```
+
+I added a "CI run 11" row to the timeline in `docs/kiro-evidence/README.md`. Its log column says "none". The commit message has the subject line you gave, a "Built with Kiro." line, and no Co-authored-by trailer. I didn't run the workflow or any tests, so the new action versions are untested.
+
+An untracked `docs/kiro-evidence/cli-run-11-ci-node24.log` was already in the workspace, and I left it uncommitted. If it's the log for this run, link it from the new row and commit it.

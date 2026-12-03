@@ -25,6 +25,7 @@ Spec task numbers refer to `.kiro/specs/branchkit/tasks.md`.
 | 2026-12-03 10:57 | CLI | Push check run 08. Ran a `git push` dry run to the project remote to verify Kiro can publish. The dry run printed `Everything up-to-date` with exit code 0, so authentication worked and remote `main` matched local `main`. No real push, and no change to git config or remotes. | none (publication check) | none | none | [cli-run-08-push-check.log](cli-run-08-push-check.log) |
 | 2026-12-03 11:05 | CLI | Push run 09. Committed the push-check row and log on `main` and pushed them, on the builder's instruction. | none (publication) | none | none | [cli-run-09-push.log](cli-run-09-push.log) |
 | 2026-12-03 11:20 | CLI | Polish pass 02, run 10. Reworked the layout of the landing page, editor, claim and dinner pages, removed dead exports and duplicated code, split the engine `run` function, and checked the built pages in headless Chromium at 1400x900 and 390x844. Written up in [review-02.md](review-02.md). No push. | `core/`, `editor/`, `apps/`, `tests/` | none | none | [cli-run-10-polish2.log](cli-run-10-polish2.log) |
+| 2026-12-03 | CLI | CI run 11. Moved the Pages workflow actions to their Node 24 releases (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). Build still uses Node 22. Committed on `main`, not pushed. | `.github/workflows/pages.yml` | none | none | none |
 
 ### Sessions listed but not exported
 
