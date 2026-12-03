@@ -56,7 +56,7 @@ export const evidenceFor = (result, factId) => [...(result.facts[factId]?.eviden
 
 /** Visible status text. READY never reads as a decision. */
 export function statusLabel(state) {
-  const { result, flow } = state;
+  const { result } = state;
   switch (result.status) {
     case "READY": return READY_LABEL;
     case "REVIEWED": return `Reviewed by ${result.review.acknowledgedBy}. This records a review, not a decision.`;

@@ -129,3 +129,29 @@ describe("applyEdit", () => {
     expect(ready.inputRevision).toBe(0);
   });
 });
+
+describe("fail-closed backstop at Stop_Ready", () => {
+  const leaky = () => ({
+    flowId: "leaky", flowVersion: "1", start: "s",
+    blocks: {
+      s: { type: "Start", exits: { next: "a" } },
+      a: { type: "Ask_Fact", id: "x", prompt: "x?", required: true, absentAllowed: false, exits: { next: "r" } },
+      r: { type: "Stop_Ready" },
+    },
+  });
+  it("never reports READY for a flow that skips the check of a required UNKNOWN fact", () => {
+    const r = run(leaky(), {}, ctx());
+    expect(r.status).toBe("WAITING_INPUT");
+    expect(r.trace.at(-1).missing).toEqual(["x"]);
+    expect(r.trace.at(-1).reason).toContain("ready withheld");
+  });
+  it("withholds READY for ABSENT when absent is not allowed, and a matching review does not make it REVIEWED", () => {
+    const review = { acknowledgedBy: "r", inputRevision: 0, packVersion: "1", flowVersion: "1" };
+    const r = run(leaky(), { x: absent(["e"]) }, ctx({ review }));
+    expect(r.status).toBe("WAITING_INPUT");
+    expect(r.review).toBeNull();
+  });
+  it("still reaches READY when the required fact is KNOWN", () => {
+    expect(run(leaky(), { x: known(str("v"), ["e"]) }, ctx()).status).toBe("READY");
+  });
+});

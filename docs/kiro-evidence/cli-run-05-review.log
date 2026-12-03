@@ -1,0 +1,94 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+All green at baseline. Now read the code.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Implement the engine backstop first.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Review is written to `docs/kiro-evidence/review-01.md`. I fixed the three should-fix findings. `npm test` (121 tests), `npm run test:invariants`, `npm run lint:flows` (0 findings) and `npm run build` all pass after the fixes. I read the code but did not open the three pages in a browser. I found no blocking issues.
+
+**Fixed**
+- **F1: engine could report READY with a required fact UNKNOWN** (`core/engine/run.js`, line 156). A flow that skips the check, such as Start → required Ask fact → Stop: Ready, reached READY. The editor's Test run executes unlinted flows, and the invariant test only covers flows that already pass lint. Now Stop: Ready checks every required fact. If one is unresolved, the status is WAITING_INPUT and the trace says "ready withheld". A matching review record is dropped, so REVIEWED cannot result either. Lint-clean flows are unaffected. I added 3 tests. This qualifies requirement 2.5 ("status solely from the Stop block") with one exception. I noted that in the `run.js` header comment and left the spec text unedited.
+- **F2: edits in the claim and dinner pages lost the next click or Tab.** Each `change` event rebuilt the whole page, which replaced the target before its click and dropped keyboard focus. The new `apps/shared/render.js` restores focus by position and delays the rebuild until after the pointer is released. A jsdom test covers focus restore only. The delayed-click behaviour needs one manual check in a browser.
+- **F3: form controls had no accessible names.** I added `aria-label`s, a `fieldset` and `legend` for the allergy radios, `role="alert"` on errors and `role="status"` on the result status and editor message areas. I also added a visible focus outline.
+
+**Fixed nits:** two pieces of dead code, an unused `flow` variable in `apps/claim/case.js` and an unused `highlighted` array in `editor/main.js`.
+
+**Left as nits, listed in the review**
+- Resolve missing input stores only a typed answer, not a separate source reference.
+- The dinner cuisine select shows "(no preference)" while the preference is still UNKNOWN.
+- Declaring "none" as an allergy escalates, which is the safe direction.
+- The editor chunk is 693 kB.
+- The claim review error appears above the Result section, not next to its button.
+- The L4 lint rule can over-report, which errs toward stopping.
+- The Pages workflow triggers on push to `main`, and the PRD's "builder approval recorded" gate item is still open.
+
+I ran no git commit, push, config change or deploy, and the only network use was none. `docs/kiro-evidence/cli-run-05-review.log` was already there and is this session's own log. I left it in place.

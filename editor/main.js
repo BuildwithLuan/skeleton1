@@ -105,15 +105,12 @@ function refreshLint() {
 }
 
 // ---- test run
-let highlighted = [];
 function clearHighlight() {
   for (const b of ws.getAllBlocks(false)) b.getSvgRoot()?.classList.remove("trace-hit");
-  highlighted = [];
   overlay.setTaken([]);
 }
 function applyHighlight(ids, edges) {
   clearHighlight();
-  highlighted = ids;
   const set = new Set(ids);
   for (const b of flowBlocks(ws)) if (set.has(idOf(b))) b.getSvgRoot()?.classList.add("trace-hit");
   overlay.setTaken(edges);

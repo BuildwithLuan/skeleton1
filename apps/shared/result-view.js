@@ -18,6 +18,7 @@ export function renderResult(result, opts = {}) {
   const box = el("section", "result");
   const status = el("p", `status status-${d.status}`, opts.statusText ?? d.status);
   status.dataset.status = d.status;
+  status.setAttribute("role", "status");
   box.append(status, el("p", "versions", d.versions));
   const ol = el("ol", "trace");
   for (const t of d.trace) {

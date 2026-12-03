@@ -2,7 +2,8 @@
 //
 // Conflict_Check convention: the compared values of `factId` across `sources`
 // are the facts keyed `${factId}@${source}` (see conflictKey).
-// Status comes only from the Stop block that the walk reaches. A review record
+// Status comes from the Stop block that the walk reaches; the one exception is a Stop_Ready reached
+// while a required fact is unresolved, which yields WAITING_INPUT (fail-closed backstop for flows that fail lint). A review record
 // supplied in the context is carried forward only when its inputRevision,
 // packVersion and flowVersion match the current case; a carried matching record
 // on a walk that reaches Stop_Ready yields REVIEWED (the record, not the walk,
@@ -152,10 +153,24 @@ export function run(flowJson, rawFacts, context) {
         trace.push(makeTraceEntry(cur, "stop", `escalated to ${block.handoffTarget}`, { ruleId: block.type, evidenceRefs: lastRefs }));
         status = Status.ESCALATED;
         break;
-      case "Stop_Ready":
+      case "Stop_Ready": {
+        // Fail-closed backstop (Req 2.8, 4.5): a flow that fails lint L4 must still never report READY
+        // while a required fact is unresolved. Lint-clean flows never take this branch.
+        const unresolvedRequired = Object.values(flow.blocks)
+          .filter((b) => b.type === "Ask_Fact" && b.required && !isResolved(factOf(b.id), b.absentAllowed))
+          .map((b) => b.id)
+          .filter((id, i, all) => all.indexOf(id) === i);
+        if (unresolvedRequired.length > 0) {
+          const entry = makeTraceEntry(cur, "stop", `ready withheld: required fact(s) unresolved: ${unresolvedRequired.join(", ")}`, { ruleId: block.type, evidenceRefs: lastRefs });
+          entry.missing = unresolvedRequired;
+          trace.push(entry);
+          status = Status.WAITING_INPUT;
+          break;
+        }
         trace.push(makeTraceEntry(cur, "stop", "ready: all required facts satisfied", { ruleId: block.type, evidenceRefs: lastRefs }));
         status = Status.READY;
         break;
+      }
       default:
         throw new FlowError("structure", `blocks.${cur}`, "unknown block type");
     }

@@ -26,3 +26,6 @@ ol.trace { font-size: 13px; padding-left: 20px; }
 .handoff { border-color: var(--bad); }
 .candidate { border-left: 4px solid var(--ok); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; }
+fieldset.row { border: 0; padding: 0; margin: 4px 0; }
+fieldset.row legend { float: left; padding: 0 8px 0 0; }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }

@@ -18,16 +18,16 @@
     <button id="btn-restore" class="secondary">Restore</button>
     <label>sample <select id="sample"><option value="">(none)</option></select></label>
     <button id="btn-sample" class="secondary">Load</button>
-    <span id="toolbar-msg" class="msg" hidden></span>
+    <span id="toolbar-msg" class="msg" role="status" hidden></span>
   </div>
   <main>
     <div id="workspace"></div>
     <aside>
       <h2>Test run</h2>
-      <select id="fixture"><option value="">(typed facts)</option></select>
-      <textarea id="facts" spellcheck="false" placeholder="factId = value | evidenceRef"></textarea>
+      <select id="fixture" aria-label="Fixture for test run"><option value="">(typed facts)</option></select>
+      <textarea id="facts" aria-label="Facts for test run, one per line" spellcheck="false" placeholder="factId = value | evidenceRef"></textarea>
       <button id="btn-run">Run</button>
-      <div id="run-out"></div>
+      <div id="run-out" role="status"></div>
       <h2>Lint (L1-L5)</h2>
       <div id="lint-out"></div>
     </aside>
