@@ -1,15 +1,15 @@
 # Kiro work record
 
-This folder records what Kiro did in this repository. Each Kiro session that did work has a transcript in `sessions/`. The CLI runs also have the raw terminal log written by the CLI. All data is synthetic, and no tokens, keys, auth headers or email addresses are included.
-
-How the transcripts were made: they were exported from Kiro's own session logs (`messages.jsonl`, plus `sub-executions/` for spec sub-agents). A transcript has the input prompt, every command with a truncated output, every file edit made through an edit tool, the spec task updates and Kiro's messages. Reasoning entries are not exported. The repository path is shown as `<repo>`, the home directory as `~`, and the local user name as `<user>`. Long commands and outputs are cut at a fixed length and say so.
-
 ## Judge path
 
 1. [Spec and steering](../../.kiro/specs/branchkit/) ([steering](../../.kiro/steering/)): the requirements, design, tasks and standing rules that Kiro worked from.
-2. CLI task runs: the run 01 and run 02 rows in the timeline below, with logs [cli-run-01-core.log](cli-run-01-core.log) and [cli-run-02-editor-apps.log](cli-run-02-editor-apps.log).
-3. [Agent hook fail-then-fix](hook-run-01.md): a broken flow edit, the hook run, and Kiro's repair.
-4. [Review 01](review-01.md): the review that stopped the engine from reporting a wrong READY.
+2. CLI implementation runs: the run 01 and run 02 rows in the timeline below, with logs [cli-run-01-core.log](cli-run-01-core.log) and [cli-run-02-editor-apps.log](cli-run-02-editor-apps.log).
+3. [Agent hook run](hook-run-01.md): a broken flow edit, the hook run, and Kiro's repair.
+4. [Review 01](review-01.md): Kiro found that READY could be reported while a required fact was missing, and fixed the engine with tests.
+
+This folder records what Kiro did in this repository. Each Kiro session that did work has a transcript in `sessions/`. The CLI runs also have the raw terminal log written by the CLI. All data is synthetic, and no tokens, keys, auth headers or email addresses are included.
+
+How the transcripts were made: they were exported from Kiro's own session logs (`messages.jsonl`, plus `sub-executions/` for spec sub-agents). A transcript has the input prompt, every command with a truncated output, every file edit made through an edit tool, the spec task updates and Kiro's messages. Reasoning entries are not exported. The repository path is shown as `<repo>`, the home directory as `~`, and the local user name as `<user>`. Long commands and outputs are cut at a fixed length and say so.
 
 Times are UTC, taken from the session logs. The `.log` files were last modified at UTC+9 local time, nine hours later.
 
@@ -26,23 +26,28 @@ Spec task numbers refer to `.kiro/specs/branchkit/tasks.md`.
 | 2026-12-03 05:37 | CLI | Task run 03. Fixed problems a reviewer found in the built pages: editor layout, drawn connector lines, Blockly media, the Stop_Ready trace text and a missing landing page. Then did the polish tasks, the hook file and README. | 16, 17.1, 17.2, 18 | `editor/`, `core/engine/run.js` trace text, `index.html`, `vite.config.js`, `.kiro/hooks/`, `README.md` | [cli-fix-layout-build](sessions/20261203-0537-cli-fix-layout-build.md) | [cli-run-03-polish-docs.log](cli-run-03-polish-docs.log) |
 | 2026-12-03 05:42 | CLI | Task run 04. Changed the editor auto-layout to top-to-bottom with a minimum zoom of 0.6 so block text stays readable. | none (reviewer finding) | `editor/storage/flow-model.js`, `editor/main.js`, `editor/connectors/overlay.js`, `tests/unit/editor.test.js` | [cli-fix-autolayout](sessions/20261203-0542-cli-fix-autolayout.md) | [cli-run-04-layout.log](cli-run-04-layout.log) |
 | 2026-12-03 05:45 | IDE, agent hook | Hook run, fail then fix. The save of `flows/dinner.flow.json` fired the hook. Lint could not parse the file (stray quote), and the `unknown` exit of `checkPantry` pointed at `Stop: Ready`. Kiro proposed the fix, applied it after approval, and re-ran both checks. | none (hook demonstration) | `flows/dinner.flow.json` | [hook-run-lint-fail-fix](sessions/20261203-0545-hook-run-lint-fail-fix.md) | [hook-run-01.md](hook-run-01.md) |
-| 2026-12-03 05:46 | IDE, agent hook | Hook run, pass. The save made by the fix re-fired the hook. Lint reported 0 findings and the invariant test passed. The session then received an unrelated URL, and Kiro answered that it could not open it. No file changed. | none (hook demonstration) | none | [hook-run-lint-pass](sessions/20261203-0546-hook-run-lint-pass.md) | none |
+| 2026-12-03 05:46 | IDE, agent hook | Hook run, pass. The save made by the fix re-fired the hook. Lint reported 0 findings and the invariant test passed. No file changed. | none (hook demonstration) | none | [hook-run-lint-pass](sessions/20261203-0546-hook-run-lint-pass.md) | none |
 | 2026-12-03 10:07 | CLI | Review 01 before submission. Read the steering, PRD, spec, README and all code, ran the four checks, wrote the review, and fixed the should-fix findings with tests. | Review of all requirements | `docs/kiro-evidence/review-01.md`, `core/engine/run.js`, `apps/`, `editor/`, `tests/unit/engine.test.js`, `tests/unit/render.test.js` | [cli-review-01](sessions/20261203-1007-cli-review-01.md) | [cli-run-05-review.log](cli-run-05-review.log) |
 | 2026-12-03 | CLI | Task run 07. Added three editor samples besides claim and dinner: `release` (numeric condition, ABSENT versus UNKNOWN), `dispatch` (three-source Conflict check) and `venue` (compound `or` expression under Kleene logic). Each has Stop: Escalate and fixtures for WAITING_INPUT, ESCALATED and READY (F8 to F16). The first lint run found L2 and L4 findings in `venue` and `release` (an ABSENT value could pass a numeric comparison, and one unknown exit led to ready). Kiro added `is KNOWN` guards and re-wired the exit until lint was clean. It also made the editor fixture list show only the loaded sample, and extended the fixtures, lint and editor tests. | none (extension request) | `flows/{release,dispatch,venue}.flow.json`, `fixtures/{release,dispatch,venue}/`, `editor/main.js`, `editor/testrun/index.js`, `tests/unit/{fixtures,lint,editor}.test.js`, `README.md` | none | [cli-run-07-samples.log](cli-run-07-samples.log) |
-| 2026-12-03 10:57 | CLI | Push check run 08. Ran a `git push` dry run to the project remote to verify Kiro can publish. The dry run printed `Everything up-to-date` with exit code 0, so authentication worked and remote `main` matched local `main`. No real push, and no change to git config or remotes. | none (publication check) | none | none | [cli-run-08-push-check.log](cli-run-08-push-check.log) |
+| 2026-12-03 10:57 | CLI | Push check run 08. Ran a `git push` dry run to the project remote to verify Kiro can publish. The dry run printed `Everything up-to-date` with exit code 0, and remote `main` matched local `main`. No real push, and no change to git config or remotes. | none (publication check) | none | none | [cli-run-08-push-check.log](cli-run-08-push-check.log) |
 | 2026-12-03 11:05 | CLI | Push run 09. Committed the push-check row and log on `main` and pushed them, on the builder's instruction. | none (publication) | none | none | [cli-run-09-push.log](cli-run-09-push.log) |
 | 2026-12-03 11:20 | CLI | Polish pass 02, run 10. Reworked the layout of the landing page, editor, claim and dinner pages, removed dead exports and duplicated code, split the engine `run` function, and checked the built pages in headless Chromium at 1400x900 and 390x844. Written up in [review-02.md](review-02.md). No push. | `core/`, `editor/`, `apps/`, `tests/` | none | none | [cli-run-10-polish2.log](cli-run-10-polish2.log) |
 | 2026-12-03 | CLI | CI run 11. Moved the Pages workflow actions to their Node 24 releases (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). Build still uses Node 22. Committed as `3fa3dfa`, now on `main`. | `.github/workflows/pages.yml` | none | none | [cli-run-11-ci-node24.log](cli-run-11-ci-node24.log) |
 | 2026-12-03 | CLI | Push run 12. Pushed four commits to `main` (UI polish, code cleanup, evidence review 02, CI Node 24), `f9feffb..3fa3dfa`. No force push and no config change. | none (publication) | none | none | [cli-run-12-push.log](cli-run-12-push.log) |
 | 2026-12-03 | CLI | Docs run 13. Documentation pass after an outside review: README try-it links and accurate hook account, PRD planning note, judge path and timeline rows here. No code changes. | none (documentation) | `README.md`, `docs/PRD.md`, `docs/kiro-evidence/README.md` | none | [cli-run-13-docs.log](cli-run-13-docs.log) |
+| 2026-12-03 | CLI | Docs run 15. Documentation only: corrected the provenance statement in the PRD (there was no earlier prototype), aligned the README hook and property-test accounts with the records, marked the PRD plan and checklist as historical notes, and reordered this file. No code, flow, test or `.kiro/` changes. | none (documentation) | `README.md`, `docs/PRD.md`, `docs/kiro-evidence/README.md` | none | none |
 
 ### Sessions listed but not exported
 
 | Date and time (UTC) | Surface | Session | Reason |
 |---|---|---|---|
-| 2026-12-03 10:13 | CLI | `sess_b1a99f32`, "Document Kiro Session Evidence And Commit" | This is the session that wrote this folder and made the commits. It was still running when the export was made, so its log is incomplete. Its terminal log is [cli-run-06-evidence.log](cli-run-06-evidence.log). |
+| 2026-12-03 10:13 | CLI | "Document Kiro Session Evidence And Commit" | This is the session that wrote this folder and made the commits. It was still running when the export was made, so its log is incomplete. Its terminal log is [cli-run-06-evidence.log](cli-run-06-evidence.log). |
 
 No other session in the workspace log was empty or cancelled without work.
+
+Note on `cli-run-14-push.log`: its last line says the log "is untracked and was not committed or pushed". That was true when the run ended. The log was committed later, in `d92ab78`.
+
+Note on the steering-and-spec transcript: [steering-and-spec](sessions/20261203-0106-steering-and-spec.md) mentions "seven prototype scenarios" because an earlier PRD sentence said so. That sentence was wrong and has been corrected in `docs/PRD.md`: there was no earlier prototype. As the transcript itself records, Kiro derived fixtures F1 to F7 from PRD section 8.
 
 ## How the pieces fit together
 

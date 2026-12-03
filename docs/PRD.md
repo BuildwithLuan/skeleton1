@@ -2,7 +2,7 @@
 
 > Status: confirmed by the builder on 2026-12-03 (KST). Drafted with Claude as a writing aid from the builder's decisions; not produced by Kiro. Kiro turns this PRD into the spec under `.kiro/specs/` and implements it.
 
-This is the planning document confirmed before the build. Sections 10 (plan and credit budget), 11 (demo storyboard) and 13 (publication gate) record the plan at that time, not the current state. The current state is in README.md and docs/kiro-evidence/.
+This is the planning document confirmed before the build. Section 11 (demo storyboard) and the appendix (plan and credit budget, pre-publication checklist) record the plan at that time, not the current state. The current state is in README.md and docs/kiro-evidence/.
 
 ## 1. One line
 
@@ -133,7 +133,7 @@ Stack: Node 22, plain ES modules, Vite for the static build, Google Blockly (Apa
 5. Traces show evidence and reason; output records protocol, pack and flow versions.
 6. `branch lint` fails a flow with an unwired unknown exit and passes after the fix.
 7. Property test: for random flows that pass lint and random fact assignments, a required UNKNOWN fact never yields READY or REVIEWED.
-8. The seven prototype scenarios, carried over as fixtures, pass:
+8. The seven acceptance fixtures F1-F7 pass:
    - F1 claim, date of loss UNKNOWN → WAITING_INPUT
    - F2 claim, roof photo UNKNOWN → WAITING_INPUT
    - F3 claim, two accounts give different dates of loss → ESCALATED
@@ -156,7 +156,27 @@ Commands: `npm install`, `npm run dev:claim`, `npm run dev:dinner`, `npm run dev
 
 Only features that actually ran are described in the submission.
 
-## 10. Plan and Kiro credit budget (4,000 credits)
+## 11. Demo storyboard (under 3 minutes)
+
+| Time | Footage |
+|---|---|
+| 0:00-0:15 | One skeleton, two apps |
+| 0:15-0:50 | Editor: a flow with a leaking unknown exit; hook runs lint; Kiro proposes the fix; approve |
+| 0:50-1:20 | Claim: missing date, conflicting loss accounts, evidence, handoff |
+| 1:20-1:50 | Dinner: unknown allergies, explicit absence, declared-allergy review |
+| 1:50-2:15 | Edit a complete case; readiness and stale output disappear |
+| 2:15-2:30 | Spec ↔ block, repo layout, how to run |
+
+## 12. Provenance and open items
+
+- The concept is the builder's own, created within the build window (from 2026-10-30). There was no earlier prototype and no earlier work. Before Kiro credits were available, the builder only experimented with the idea using Claude (a non-Kiro AI); no code, tests or scenarios from that came into this repository. Kiro built everything from scratch from this PRD. Claude assisted with reasoning and drafting this PRD.
+- Third-party: Google Blockly (Apache-2.0). Repository license: MIT.
+
+## Appendix: original planning notes (historical)
+
+These notes record the plan before the build. They are not the current state; see README.md and docs/kiro-evidence/.
+
+### Plan and Kiro credit budget (4,000 credits; formerly section 10)
 
 | Phase | Work | Tool | Budget |
 |---|---|---|---|
@@ -174,23 +194,7 @@ Internal deadline: phases 2-5 done by 2026-12-04 evening KST. Submission deadlin
 
 Cut order if over budget: evidence drawer detail → theme polish → dinner preference controls → text-to-expression UI (keep it in Kiro only).
 
-## 11. Demo storyboard (under 3 minutes)
-
-| Time | Footage |
-|---|---|
-| 0:00-0:15 | One skeleton, two apps |
-| 0:15-0:50 | Editor: a flow with a leaking unknown exit; hook runs lint; Kiro proposes the fix; approve |
-| 0:50-1:20 | Claim: missing date, conflicting loss accounts, evidence, handoff |
-| 1:20-1:50 | Dinner: unknown allergies, explicit absence, declared-allergy review |
-| 1:50-2:15 | Edit a complete case; readiness and stale output disappear |
-| 2:15-2:30 | Spec ↔ block, repo layout, how to run |
-
-## 12. Provenance and open items
-
-- The concept is the builder's own, created within the build window (from 2026-10-30). An earlier exploratory prototype was only test-run with a non-Kiro AI and **is not used**: Kiro builds `core/` from scratch. The prototype's seven test scenarios are carried over as acceptance fixtures (scenarios only, no code). Non-Kiro AI (Claude) assisted with reasoning and drafting this PRD.
-- Third-party: Google Blockly (Apache-2.0). Repository license: MIT.
-
-## 13. Publication gate
+### Pre-publication checklist (formerly section 13)
 
 No push, deploy, video publication or Devpost submission until the builder approves after this checklist:
 
