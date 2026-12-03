@@ -4,6 +4,19 @@
 
 Built with Kiro: spec, steering, CLI task runs, an agent hook and a review pass. The record is in [docs/kiro-evidence/](docs/kiro-evidence/README.md).
 
+## Try it
+
+- Landing: https://buildwithluan.github.io/skeleton1/
+- Block editor: https://buildwithluan.github.io/skeleton1/editor/
+- Claim triage app: https://buildwithluan.github.io/skeleton1/apps/claim/
+- Dinner app: https://buildwithluan.github.io/skeleton1/apps/dinner/
+
+## What Kiro fixed
+
+- The agent hook ran on a broken flow edit, found the typo and the real L2 problem under it, and fixed both after approval: [hook-run-01.md](docs/kiro-evidence/hook-run-01.md).
+- Review 01 found that the engine could report READY for a flow that skipped a required-fact check. Kiro fixed the engine: [review-01.md](docs/kiro-evidence/review-01.md).
+- In task run 07, the first lint of the new samples found L2 and L4 findings. Kiro fixed them: see the [timeline](docs/kiro-evidence/README.md).
+
 A skeleton for **stop-aware decision flows**. A designer assembles a procedure from blocks. One deterministic engine runs it. Every condition has three exits (yes / no / **unknown**), so missing information never silently passes to "ready".
 
 - `editor/`: block editor (Blockly) with connector lines, lint panel and Test_Run trace.
@@ -78,7 +91,7 @@ The full record is in [`docs/kiro-evidence/README.md`](docs/kiro-evidence/README
 - **Spec**: generated in the Kiro IDE (requirements-first) from `docs/PRD.md`; requirements, design and tasks are in `.kiro/specs/branchkit/`. The implementation follows its task list.
 - **Steering**: `.kiro/steering/` (`product.md`, `blocks.md`, `safety.md`) holds the product, block grammar and safety rules.
 - **CLI task runs**: Kiro CLI sessions executed spec tasks. Their logs are in `docs/kiro-evidence/` (`cli-run-01-core.log`, `cli-run-02-editor-apps.log`, `cli-run-03-polish-docs.log`, `cli-run-04-layout.log`, `cli-run-05-review.log`). Runs 03 and 04 fixed problems found when the built pages were reviewed in a headless browser.
-- **Agent hook**: `.kiro/hooks/lint-and-invariants-on-save.kiro.hook`. On save of `flows/*.json` or `core/**/*.js` it asks the agent to run `npm run lint:flows` and `npm run test:invariants` and propose a fix on failure. Recorded run: an `unknown` exit in the dinner flow was pointed at `Stop: Ready`; the hook fired, Kiro reported the L2 leak, proposed restoring the exit, applied it after approval, and the re-triggered hook reported both checks passing. Transcript: `docs/kiro-evidence/hook-run-01.md`.
+- **Agent hook**: `.kiro/hooks/lint-and-invariants-on-save.kiro.hook`. On save of `flows/*.json` or `core/**/*.js` it asks the agent to run `npm run lint:flows` and `npm run test:invariants` and propose a fix on failure. Recorded run: an edit pointed the `unknown` exit of `checkPantry` at `ready` and also left a stray quote. On save the hook ran lint, which could not parse the file (JSON syntax error). The invariant test passed, but it did not read the broken file. Kiro found the typo and also pointed out the real problem under it: the edit violates rule L2 (no `unknown` exit may reach Stop: Ready). It proposed restoring the exit and applied it after approval. The re-fired hook reported lint 0 findings and the invariant test passing. Transcript: `docs/kiro-evidence/hook-run-01.md`.
 - **Review 01**: a Kiro CLI review pass before submission, written up in [`docs/kiro-evidence/review-01.md`](docs/kiro-evidence/review-01.md) (log: `cli-run-05-review.log`). It found that the engine could report READY at `Stop: Ready` for a flow that skips a required-fact check, fixed it with tests, and also fixed lost focus after edits in the two apps and missing accessible labels. Nits it left are listed there.
 
 ## Provenance

@@ -2,6 +2,8 @@
 
 > Status: confirmed by the builder on 2026-12-03 (KST). Drafted with Claude as a writing aid from the builder's decisions; not produced by Kiro. Kiro turns this PRD into the spec under `.kiro/specs/` and implements it.
 
+This is the planning document confirmed before the build. Sections 10 (plan and credit budget), 11 (demo storyboard) and 13 (publication gate) record the plan at that time, not the current state. The current state is in README.md and docs/kiro-evidence/.
+
 ## 1. One line
 
 BranchKit is a skeleton for building **stop-aware decision flows**: you assemble a procedure from blocks, and the same deterministic engine runs it. Every condition has three exits (yes / no / **unknown**), so missing information can never silently pass to "ready". The builder authors and repairs flows **together with Kiro**.

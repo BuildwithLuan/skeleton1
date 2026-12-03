@@ -4,6 +4,13 @@ This folder records what Kiro did in this repository. Each Kiro session that did
 
 How the transcripts were made: they were exported from Kiro's own session logs (`messages.jsonl`, plus `sub-executions/` for spec sub-agents). A transcript has the input prompt, every command with a truncated output, every file edit made through an edit tool, the spec task updates and Kiro's messages. Reasoning entries are not exported. The repository path is shown as `<repo>`, the home directory as `~`, and the local user name as `<user>`. Long commands and outputs are cut at a fixed length and say so.
 
+## Judge path
+
+1. [Spec and steering](../../.kiro/specs/branchkit/) ([steering](../../.kiro/steering/)): the requirements, design, tasks and standing rules that Kiro worked from.
+2. CLI task runs: the run 01 and run 02 rows in the timeline below, with logs [cli-run-01-core.log](cli-run-01-core.log) and [cli-run-02-editor-apps.log](cli-run-02-editor-apps.log).
+3. [Agent hook fail-then-fix](hook-run-01.md): a broken flow edit, the hook run, and Kiro's repair.
+4. [Review 01](review-01.md): the review that stopped the engine from reporting a wrong READY.
+
 Times are UTC, taken from the session logs. The `.log` files were last modified at UTC+9 local time, nine hours later.
 
 ## Timeline
@@ -25,7 +32,9 @@ Spec task numbers refer to `.kiro/specs/branchkit/tasks.md`.
 | 2026-12-03 10:57 | CLI | Push check run 08. Ran a `git push` dry run to the project remote to verify Kiro can publish. The dry run printed `Everything up-to-date` with exit code 0, so authentication worked and remote `main` matched local `main`. No real push, and no change to git config or remotes. | none (publication check) | none | none | [cli-run-08-push-check.log](cli-run-08-push-check.log) |
 | 2026-12-03 11:05 | CLI | Push run 09. Committed the push-check row and log on `main` and pushed them, on the builder's instruction. | none (publication) | none | none | [cli-run-09-push.log](cli-run-09-push.log) |
 | 2026-12-03 11:20 | CLI | Polish pass 02, run 10. Reworked the layout of the landing page, editor, claim and dinner pages, removed dead exports and duplicated code, split the engine `run` function, and checked the built pages in headless Chromium at 1400x900 and 390x844. Written up in [review-02.md](review-02.md). No push. | `core/`, `editor/`, `apps/`, `tests/` | none | none | [cli-run-10-polish2.log](cli-run-10-polish2.log) |
-| 2026-12-03 | CLI | CI run 11. Moved the Pages workflow actions to their Node 24 releases (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). Build still uses Node 22. Committed on `main`, not pushed. | `.github/workflows/pages.yml` | none | none | none |
+| 2026-12-03 | CLI | CI run 11. Moved the Pages workflow actions to their Node 24 releases (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5). Build still uses Node 22. Committed as `3fa3dfa`, now on `main`. | `.github/workflows/pages.yml` | none | none | [cli-run-11-ci-node24.log](cli-run-11-ci-node24.log) |
+| 2026-12-03 | CLI | Push run 12. Pushed four commits to `main` (UI polish, code cleanup, evidence review 02, CI Node 24), `f9feffb..3fa3dfa`. No force push and no config change. | none (publication) | none | none | [cli-run-12-push.log](cli-run-12-push.log) |
+| 2026-12-03 | CLI | Docs run 13. Documentation pass after an outside review: README try-it links and accurate hook account, PRD planning note, judge path and timeline rows here. No code changes. | none (documentation) | `README.md`, `docs/PRD.md`, `docs/kiro-evidence/README.md` | none | [cli-run-13-docs.log](cli-run-13-docs.log) |
 
 ### Sessions listed but not exported
 
