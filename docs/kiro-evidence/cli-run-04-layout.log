@@ -1,0 +1,49 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Extra closing brace; remove it, then check the actual layout.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Auto-layout is now top-to-bottom. `npm test` passes (14 files, 116 tests) and `npm run build` succeeds. I didn't check it in a browser or take a 1400x900 screenshot, so readability at that size is based on the computed layout only.
+
+**Layout (`editor/storage/flow-model.js`)**
+- Row is graph depth, found by breadth-first search from Start.
+- A block's first wired exit keeps its column, so a linear chain stacks vertically. Each further exit opens a new column, so siblings at the same depth sit side by side.
+- Unreachable blocks go to a trailing row.
+- Claim now runs about 1030 px wide by 2230 px tall: the 8 Ask_Fact blocks and `checkLoss` stack in column 0, with the branches fanning out below them. Dinner is about 1130 px by 1740 px.
+
+**Fit (`editor/main.js`)**
+- Zoom is the fit scale, capped at 1 and floored at 0.6.
+- If the flow fits at 0.6 or more, it is centred as before.
+- Otherwise it stays at 0.6 and Start is positioned at the top-left, so the user scrolls down. Both samples are taller than a 1400x900 view at 0.6, so both will open this way.
+
+**Connectors (`editor/connectors/overlay.js`)**
+Each connector now leaves the source's exit row at its right edge and ends at the top-centre of the target block. Without this, the old right-to-left curves would have looped backwards. Path highlight and the unknown-exit ghost label are unchanged.
+
+**Tests (`tests/unit/editor.test.js`)**
+I replaced the old column-based layout test. It checks these properties for both samples:
+- No two blocks share a position.
+- Start is at the top-left.
+- A single-exit block's target stacks in the same column when it sits below.
+- Siblings of a branch are in different columns.
+
+The `HEIGHT` and `WIDTH` tables in `flow-model.js` are still estimates of rendered block size, as before. If blocks render taller than the estimates, the gaps between rows will be smaller than intended.
+
+I changed no git config or remotes, did not push, and made no network calls.

@@ -1,0 +1,19 @@
+{
+  "name": "branchkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:claim": "vite --config vite.config.js --open /apps/claim/index.html",
+    "dev:dinner": "vite --config vite.config.js --open /apps/dinner/index.html",
+    "dev:editor": "vite --config vite.config.js --open /editor/index.html",
+    "build": "vite build --config vite.config.js",
+    "test": "vitest --run",
+    "test:invariants": "vitest --run tests/invariants",
+    "lint:flows": "node core/lint/cli.js"
+  },
+  "dependencies": { "blockly": "^11.0.0", "vite": "^6.0.0" },
+  "devDependencies": { "fast-check": "^3.23.0", "vitest": "^3.0.0" }
+}

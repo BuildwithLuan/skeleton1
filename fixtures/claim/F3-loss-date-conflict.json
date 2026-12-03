@@ -1,0 +1,80 @@
+{
+  "name": "F3: claim, accounts give different dates of loss",
+  "flowId": "claim",
+  "case": {
+    "facts": {
+      "dateOfLoss@accountA": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-01"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-A1"
+        ]
+      },
+      "dateOfLoss@accountB": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-04"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-B1"
+        ]
+      },
+      "roofPhoto": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "roof-photo-001.jpg"
+        },
+        "evidenceRefs": [
+          "synthetic-photo-1"
+        ]
+      },
+      "inspectionDate@accountA": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-02"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-A2"
+        ]
+      },
+      "inspectionDate@accountB": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-05"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-B2"
+        ]
+      },
+      "reportingDate@accountA": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-03"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-A3"
+        ]
+      },
+      "reportingDate@accountB": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "date",
+          "value": "2025-03-06"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-B3"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "ESCALATED"
+}

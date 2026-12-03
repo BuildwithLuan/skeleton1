@@ -1,0 +1,40 @@
+{
+  "name": "F6: dinner, allergy declared",
+  "flowId": "dinner",
+  "case": {
+    "facts": {
+      "allergies": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "peanut"
+        },
+        "evidenceRefs": [
+          "synthetic-note"
+        ]
+      },
+      "pantry": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "rice, beans, onion"
+        },
+        "evidenceRefs": [
+          "synthetic-pantry"
+        ]
+      },
+      "preference": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "any"
+        },
+        "evidenceRefs": []
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "ESCALATED",
+  "expectedHandoffTarget": "human reviewer",
+  "expectedCandidate": false
+}

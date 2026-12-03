@@ -1,0 +1,190 @@
+// Editor entry: wires toolbar, If-field approval (inside blocks), Test_Run and lint panel.
+// No network and no model calls. Samples and fixtures are bundled at build time.
+import * as Blockly from "blockly";
+import { registerBlocks, toolboxDefinition, installGuards, flowBlocks, idOf } from "./blocks/definitions.js";
+import { BLOCKLY_TO_FLOW } from "./blocks/specs.js";
+import { workspaceToFlow, flowToWorkspace } from "./storage/workspace.js";
+import { exportFlowFile, parseFlowText, saveToStorage, restoreFromStorage } from "./storage/files.js";
+import { testRun, formatFactLines } from "./testrun/index.js";
+import { lintReport } from "./lintpanel/index.js";
+import { createOverlay } from "./connectors/overlay.js";
+import { validateFlow } from "../core/schema/index.js";
+import claimFlow from "../flows/claim.flow.json";
+import dinnerFlow from "../flows/dinner.flow.json";
+
+const fixtureModules = import.meta.glob("../fixtures/*/*.json", { eager: true, import: "default" });
+const fixtures = Object.keys(fixtureModules).sort().map((k) => fixtureModules[k]);
+const samples = { claim: claimFlow, dinner: dinnerFlow };
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+registerBlocks();
+const theme = Blockly.Theme.defineTheme("branchHalloween", {
+  name: "branchHalloween",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#fff4e0",
+    toolboxBackgroundColour: "#efe2fb",
+    flyoutBackgroundColour: "#efe2fb",
+    flyoutOpacity: 0.95,
+    scrollbarColour: "#b08fd8",
+  },
+});
+const ws = Blockly.inject($("workspace"), { toolbox: toolboxDefinition(), theme, grid: { spacing: 24, length: 2, colour: "#f0d9b0", snap: true }, trashcan: true, media: new URL("../media/", import.meta.url).href, zoom: { controls: true, wheel: true, minScale: 0.1, maxScale: 2, startScale: 1 } });
+const overlay = createOverlay(ws);
+installGuards(ws);
+
+const meta = () => ({ flowId: $("flow-id").value.trim(), flowVersion: $("flow-version").value.trim() });
+const currentFlow = () => workspaceToFlow(ws, meta());
+
+function say(text, ok) {
+  const m = $("toolbar-msg");
+  m.hidden = !text;
+  m.textContent = text ?? "";
+  m.className = `msg ${ok ? "ok" : "err"}`;
+}
+
+function loadFlow(flow) {
+  $("flow-id").value = flow.flowId;
+  $("flow-version").value = flow.flowVersion;
+  flowToWorkspace(ws, flow);
+  clearHighlight();
+  refreshLint();
+  fitView();
+}
+
+const MIN_FIT_SCALE = 0.6;
+/**
+ * Zoom to fit (never above 100%, never below 0.6 so block text stays readable). If the flow fits, centre it;
+ * otherwise keep 0.6 and put the Start block at the top-left so the user scrolls from the beginning.
+ */
+function fitView() {
+  Blockly.svgResize(ws);
+  const bb = ws.getBlocksBoundingBox();
+  const m = ws.getMetrics();
+  const w = bb.right - bb.left, h = bb.bottom - bb.top;
+  if (w > 0 && h > 0) {
+    const pad = 40;
+    const fit = Math.min((m.viewWidth - 2 * pad) / w, (m.viewHeight - 2 * pad) / h, 1);
+    const s = Math.max(fit, MIN_FIT_SCALE);
+    ws.setScale(s);
+    if (fit >= MIN_FIT_SCALE) {
+      ws.scroll((m.viewWidth - w * s) / 2 - bb.left * s, (m.viewHeight - h * s) / 2 - bb.top * s);
+    } else {
+      const start = flowBlocks(ws).find((b) => BLOCKLY_TO_FLOW[b.type] === "Start");
+      const p = start ? start.getRelativeToSurfaceXY() : { x: bb.left, y: bb.top };
+      ws.scroll(pad - p.x * s, pad - p.y * s);
+    }
+  }
+  overlay.drawNow();
+}
+
+// ---- lint panel
+function focusBlock(flowId) {
+  const b = flowBlocks(ws).find((x) => idOf(x) === flowId);
+  if (!b) return;
+  b.select();
+  ws.centerOnBlock(b.id);
+}
+function refreshLint() {
+  const out = $("lint-out");
+  out.replaceChildren();
+  const { schemaError, findings } = lintReport(currentFlow());
+  if (schemaError) { out.append(el("div", "msg err", `schema: ${schemaError.path}: ${schemaError.message}`)); return; }
+  if (findings.length === 0) { out.append(el("div", "msg ok", "No findings.")); return; }
+  const ul = el("ul", "findings");
+  for (const f of findings) {
+    const b = el("button", null, `${f.ruleId} ${f.blockId}: ${f.message} Fix: ${f.suggestedFix}`);
+    b.addEventListener("click", () => focusBlock(f.blockId));
+    const li = el("li");
+    li.append(b);
+    ul.append(li);
+  }
+  out.append(ul);
+}
+
+// ---- test run
+let highlighted = [];
+function clearHighlight() {
+  for (const b of ws.getAllBlocks(false)) b.getSvgRoot()?.classList.remove("trace-hit");
+  highlighted = [];
+  overlay.setTaken([]);
+}
+function applyHighlight(ids, edges) {
+  clearHighlight();
+  highlighted = ids;
+  const set = new Set(ids);
+  for (const b of flowBlocks(ws)) if (set.has(idOf(b))) b.getSvgRoot()?.classList.add("trace-hit");
+  overlay.setTaken(edges);
+}
+function runTest() {
+  const out = $("run-out");
+  out.replaceChildren();
+  const v = validateFlow(currentFlow());
+  if (!v.ok) { out.append(el("div", "msg err", `cannot run: ${v.error.path}: ${v.error.message}`)); return; }
+  const r = testRun(currentFlow(), $("facts").value);
+  if (!r.ok) { out.append(el("div", "msg err", r.error)); clearHighlight(); return; }
+  applyHighlight(r.highlighted, r.takenEdges);
+  out.append(el("div", "status", `Status: ${r.result.status}`));
+  out.append(el("div", null, `${r.result.protocol} / flow ${r.result.flowId} ${r.result.flowVersion}`));
+  const ol = el("ol", "trace");
+  for (const t of r.result.trace) {
+    const refs = t.evidenceRefs.length ? ` [${t.evidenceRefs.join(", ")}]` : "";
+    ol.append(el("li", null, `${t.blockId} (${t.exit}): ${t.reason}${refs}`));
+  }
+  out.append(ol);
+}
+$("btn-run").addEventListener("click", runTest);
+const fixtureSel = $("fixture");
+fixtures.forEach((f, i) => fixtureSel.append(new Option(f.name, String(i))));
+fixtureSel.addEventListener("change", () => {
+  const f = fixtures[Number(fixtureSel.value)];
+  if (f) $("facts").value = formatFactLines(f.case.facts);
+});
+
+// ---- toolbar
+$("btn-export").addEventListener("click", () => {
+  const flow = currentFlow();
+  const v = validateFlow(flow);
+  if (!v.ok) { say(`not exported: ${v.error.path}: ${v.error.message}`, false); return; }
+  exportFlowFile(flow);
+  say("Exported.", true);
+});
+$("btn-import").addEventListener("click", () => $("file-import").click());
+$("file-import").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const r = parseFlowText(await file.text());
+  if (!r.ok) { say(`import failed, current flow kept: ${r.error}`, false); return; }
+  loadFlow(r.flow);
+  say(`Imported ${file.name}.`, true);
+});
+$("btn-save").addEventListener("click", () => {
+  const r = saveToStorage(window.localStorage, currentFlow());
+  say(r.ok ? "Saved in this browser." : `not saved: ${r.error}`, r.ok);
+});
+$("btn-restore").addEventListener("click", () => {
+  const r = restoreFromStorage(window.localStorage);
+  if (!r.ok) { say(`restore failed, current flow kept: ${r.error}`, false); return; }
+  loadFlow(r.flow);
+  say("Restored.", true);
+});
+for (const name of Object.keys(samples)) $("sample").append(new Option(name, name));
+$("btn-sample").addEventListener("click", () => {
+  const f = samples[$("sample").value];
+  if (f) { loadFlow(f); say(`Loaded sample ${f.flowId}.`, true); }
+});
+
+// Re-lint on every flow change; ignore UI-only events (selection, drag, viewport).
+let timer = null;
+ws.addChangeListener((e) => {
+  if (e.isUiEvent) return;
+  clearTimeout(timer);
+  timer = setTimeout(refreshLint, 60);
+});
+window.addEventListener("resize", () => Blockly.svgResize(ws));
+
+loadFlow(claimFlow);
+$("sample").value = "claim";

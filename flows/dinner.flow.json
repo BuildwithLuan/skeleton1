@@ -1,0 +1,89 @@
+{
+  "flowId": "dinner",
+  "flowVersion": "0.1.0",
+  "start": "start",
+  "blocks": {
+    "start": {
+      "type": "Start",
+      "exits": {
+        "next": "askAllergies"
+      }
+    },
+    "askAllergies": {
+      "type": "Ask_Fact",
+      "id": "allergies",
+      "prompt": "Any allergies? (declare, none, or unknown)",
+      "required": true,
+      "absentAllowed": true,
+      "exits": {
+        "next": "askPantry"
+      }
+    },
+    "askPantry": {
+      "type": "Ask_Fact",
+      "id": "pantry",
+      "prompt": "Pantry items",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askPreference"
+      }
+    },
+    "askPreference": {
+      "type": "Ask_Fact",
+      "id": "preference",
+      "prompt": "Cuisine preference",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "checkDeclared"
+      }
+    },
+    "checkDeclared": {
+      "type": "If",
+      "expression": "allergies is KNOWN",
+      "exits": {
+        "yes": "escalateAllergy",
+        "no": "checkNone",
+        "unknown": "requestAllergies"
+      }
+    },
+    "checkNone": {
+      "type": "If",
+      "expression": "allergies is ABSENT",
+      "exits": {
+        "yes": "checkPantry",
+        "no": "requestAllergies",
+        "unknown": "requestAllergies"
+      }
+    },
+    "checkPantry": {
+      "type": "If",
+      "expression": "pantry is KNOWN",
+      "exits": {
+        "yes": "ready",
+        "no": "requestPantry",
+        "unknown": "requestPantry"
+      }
+    },
+    "requestAllergies": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "allergies"
+      ]
+    },
+    "requestPantry": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "pantry"
+      ]
+    },
+    "escalateAllergy": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "human reviewer"
+    },
+    "ready": {
+      "type": "Stop_Ready"
+    }
+  }
+}

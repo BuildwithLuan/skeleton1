@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Lint flows and run invariants on save",
+  "description": "When a flow JSON or a core module is saved, run the flow lint and the readiness-revocation invariant suite, and propose a fix if either fails.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["flows/*.json", "core/**/*.js"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A flow or core file was saved. Run `npm run lint:flows` and `npm run test:invariants`. If both pass, report that briefly. If either fails, show the findings (ruleId, blockId, message) or the failing invariant, explain the cause, and propose a minimal fix as a diff. Do not apply the fix until the designer approves. Do not push, deploy or use the network."
+  }
+}

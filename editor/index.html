@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BranchKit block editor</title>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body>
+  <header><span class="ghost">&#x1F47B;</span><h1>BranchKit block editor</h1><small>unknown exits are never merged into "no"</small></header>
+  <div class="toolbar">
+    <label>flowId <input id="flow-id" type="text" value="my-flow" /></label>
+    <label>flowVersion <input id="flow-version" type="text" value="0.1.0" /></label>
+    <button id="btn-export">Export</button>
+    <button id="btn-import" class="secondary">Import</button>
+    <input id="file-import" type="file" accept=".json,application/json" hidden />
+    <button id="btn-save" class="secondary">Save in browser</button>
+    <button id="btn-restore" class="secondary">Restore</button>
+    <label>sample <select id="sample"><option value="">(none)</option></select></label>
+    <button id="btn-sample" class="secondary">Load</button>
+    <span id="toolbar-msg" class="msg" hidden></span>
+  </div>
+  <main>
+    <div id="workspace"></div>
+    <aside>
+      <h2>Test run</h2>
+      <select id="fixture"><option value="">(typed facts)</option></select>
+      <textarea id="facts" spellcheck="false" placeholder="factId = value | evidenceRef"></textarea>
+      <button id="btn-run">Run</button>
+      <div id="run-out"></div>
+      <h2>Lint (L1-L5)</h2>
+      <div id="lint-out"></div>
+    </aside>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

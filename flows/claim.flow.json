@@ -1,0 +1,125 @@
+{
+  "flowId": "claim",
+  "flowVersion": "0.1.0",
+  "start": "start",
+  "blocks": {
+    "start": {
+      "type": "Start",
+      "exits": {
+        "next": "askLossA"
+      }
+    },
+    "askLossA": {
+      "type": "Ask_Fact",
+      "id": "dateOfLoss@accountA",
+      "prompt": "Date of loss per account A",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askLossB"
+      }
+    },
+    "askLossB": {
+      "type": "Ask_Fact",
+      "id": "dateOfLoss@accountB",
+      "prompt": "Date of loss per account B",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askRoof"
+      }
+    },
+    "askRoof": {
+      "type": "Ask_Fact",
+      "id": "roofPhoto",
+      "prompt": "Roof photo reference",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askInspA"
+      }
+    },
+    "askInspA": {
+      "type": "Ask_Fact",
+      "id": "inspectionDate@accountA",
+      "prompt": "Inspection date per account A",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "askInspB"
+      }
+    },
+    "askInspB": {
+      "type": "Ask_Fact",
+      "id": "inspectionDate@accountB",
+      "prompt": "Inspection date per account B",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "askRepA"
+      }
+    },
+    "askRepA": {
+      "type": "Ask_Fact",
+      "id": "reportingDate@accountA",
+      "prompt": "Reporting date per account A",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "askRepB"
+      }
+    },
+    "askRepB": {
+      "type": "Ask_Fact",
+      "id": "reportingDate@accountB",
+      "prompt": "Reporting date per account B",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "checkLoss"
+      }
+    },
+    "checkLoss": {
+      "type": "Conflict_Check",
+      "factId": "dateOfLoss",
+      "sources": [
+        "accountA",
+        "accountB"
+      ],
+      "exits": {
+        "agree": "checkRoof",
+        "conflict": "escalateConflict",
+        "unknown": "requestLoss"
+      }
+    },
+    "checkRoof": {
+      "type": "If",
+      "expression": "roofPhoto is KNOWN",
+      "exits": {
+        "yes": "ready",
+        "no": "requestRoof",
+        "unknown": "requestRoof"
+      }
+    },
+    "requestLoss": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "dateOfLoss@accountA",
+        "dateOfLoss@accountB"
+      ]
+    },
+    "requestRoof": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "roofPhoto"
+      ]
+    },
+    "escalateConflict": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "senior adjuster"
+    },
+    "ready": {
+      "type": "Stop_Ready"
+    }
+  }
+}

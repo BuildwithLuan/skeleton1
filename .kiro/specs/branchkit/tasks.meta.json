@@ -1,0 +1,377 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Set up project scaffolding": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263472676
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263481029
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263552983
+      }
+    ],
+    "2.1 Define shared model types and constructors in `core/model/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263472868
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263556513
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264592828
+      }
+    ],
+    "2.2 Implement the Flow schema validator in `core/schema/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473044
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264597980
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264673035
+      }
+    ],
+    "3.1 Implement the AST, Kleene tables and evaluator in `core/expr/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473159
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264676520
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264750811
+      }
+    ],
+    "3.2 Implement the Expression_Parser in `core/expr/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473218
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264754353
+      }
+    ],
+    "3.3 Implement the Expression_Printer in `core/expr/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473272
+      },
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264754848
+      }
+    ],
+    "4.1 Implement `run` in `core/engine/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473334
+      }
+    ],
+    "4.2 Implement `acknowledge` in `core/engine/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473397
+      }
+    ],
+    "4.3 Implement `applyEdit` in `core/engine/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473457
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473512
+      }
+    ],
+    "6.1 Implement graph traversal helpers and rule L5 in `core/lint/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473568
+      }
+    ],
+    "6.2 Implement rule L1 in `core/lint/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473627
+      }
+    ],
+    "6.3 Implement rule L2 in `core/lint/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473680
+      }
+    ],
+    "6.4 Implement rule L3 in `core/lint/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473733
+      }
+    ],
+    "6.5 Implement rule L4 in `core/lint/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473788
+      }
+    ],
+    "6.6 Implement the `lint` aggregator and CLI": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473850
+      }
+    ],
+    "6.9 Write property test for L2": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473908
+      }
+    ],
+    "7.1 Write the readiness-revocation invariant test": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263473967
+      }
+    ],
+    "8.1 Author `flows/claim.flow.json`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474025
+      }
+    ],
+    "8.2 Author `flows/dinner.flow.json`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474087
+      }
+    ],
+    "8.3 Create synthetic fixtures in `fixtures/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474139
+      }
+    ],
+    "8.4 Write the fixture test": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474199
+      }
+    ],
+    "8.5 Write engine-level acceptance tests": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474248
+      }
+    ],
+    "9. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474307
+      }
+    ],
+    "10.1 Create the editor entry point and Blockly block definitions in `editor/blocks/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474358
+      }
+    ],
+    "10.2 Implement Flow JSON and workspace conversion in `editor/storage/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474424
+      }
+    ],
+    "10.3 Implement export, import and browser storage in `editor/storage/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474489
+      }
+    ],
+    "10.4 Add the If block text fields and approval action in `editor/blocks/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474546
+      }
+    ],
+    "10.5 Implement Test_Run in `editor/testrun/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474600
+      }
+    ],
+    "10.6 Implement the lint panel in `editor/lintpanel/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474663
+      }
+    ],
+    "10.7 Wire the editor page together": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474722
+      }
+    ],
+    "11. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474774
+      }
+    ],
+    "12.1 Implement Resolve_Missing_Input in `apps/shared/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474839
+      }
+    ],
+    "12.2 Implement the shared result display in `apps/shared/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474904
+      }
+    ],
+    "13.1 Implement the claim case mapping in `apps/claim/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263474967
+      }
+    ],
+    "13.2 Build the claim page in `apps/claim/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475026
+      }
+    ],
+    "13.3 Add the Evidence_Drawer and Handoff_Preview in `apps/claim/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475081
+      }
+    ],
+    "13.4 Wire Resolve_Missing_Input into the claim page": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475132
+      }
+    ],
+    "14.1 Implement the dinner case mapping in `apps/dinner/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475193
+      }
+    ],
+    "14.2 Build the dinner page in `apps/dinner/`": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475248
+      }
+    ],
+    "14.3 Wire Resolve_Missing_Input into the dinner page": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475306
+      }
+    ],
+    "16. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475384
+      }
+    ],
+    "17.1 Finalize the Vite static build": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475442
+      }
+    ],
+    "17.2 Write README and third-party notices": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475504
+      }
+    ],
+    "18. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796263475564
+      }
+    ],
+    "2. Implement core model and schema validation": [
+      {
+        "executionId": "c56f9a94-94c0-4ae1-be72-a3844da5e001",
+        "chatSessionId": "sess_18ec346f-45fb-4f73-aa56-8d84352f5eb1",
+        "timestamp": 1796264673107
+      }
+    ]
+  }
+}

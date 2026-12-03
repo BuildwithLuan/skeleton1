@@ -1,0 +1,123 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Good; I can verify visually with an external playwright (not added to the repo). First improve layout heights, then build.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now a headless check using an external playwright (serving dist statically).
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+All five reviewer problems are fixed, and tasks 16, 17.1, 17.2 and 18 are done. Before finishing I ran `npm test` (116 passed), `npm run test:invariants` (passed), `npm run lint:flows` (0 findings) and `npm run build`, and all four succeeded.
+
+I loaded the build in headless Chromium at 1400x900. I checked the editor with the claim and dinner samples and the new landing page. I did not test the hook, and I did not try the exact reviewer setup.
+
+1. **Layout:** The toolbox is now a category toolbox, so the flyout stays closed and doesn't cover the canvas.
+   - Blocks sit in columns by graph depth, left to right, stacked vertically within a column. Column x-positions use approximate block widths, so blocks don't overlap.
+   - After Load the view zooms to fit and centres. The whole flow is visible, but the claim flow is a chain of about ten blocks, so it renders small at 1400px.
+2. **Connectors:**
+   - Each exit now draws an SVG line to its target block (`editor/connectors/`). Lines are green for yes/agree, red for no/conflict, and grey dashed with a ghost for unknown. They redraw when blocks move or targets change.
+   - During Test_Run, visited blocks and the taken connectors are highlighted. On claim fixture F4 the browser showed 10 highlighted connectors and 11 highlighted blocks.
+3. **Media:** I added a Vite plugin that serves and copies Blockly's `media/` folder to `dist/media/`, and set the editor's `media` option to it. In the headless run, the zoom controls and trashcan loaded with no media errors.
+4. **Trace text:** Stop_Ready now reads "ready: all required facts satisfied". I added a test for it.
+5. **Landing page:** The root `index.html` links the editor, claim app and dinner app in the same light Halloween theme, and `dist/index.html` is now built.
+
+I added unit tests for the edge list, the taken connectors, the ready reason and the layout. Tasks 16, 17 (17.1, 17.2) and 18 are checked off in `tasks.md`. I skipped the optional `*` tasks, including the build smoke test (17.3).
+
+The hook is `.kiro/hooks/lint-and-invariants-on-save.kiro.hook`. On save of `flows/*.json` or `core/**/*.js` it asks the agent to run `npm run lint:flows` and `npm run test:invariants`, then propose a fix if either fails. I wrote it from memory of the Kiro IDE hook format and haven't loaded it in the IDE.
+
+`README.md` has a "How Kiro was used" section covering the spec, the steering files and the CLI task runs, with logs in `docs/kiro-evidence/`. It lists the hook as present with its recorded demo pending, and gives the provenance as you described. I only skimmed the CLI logs, so the README names them but doesn't describe what each run did.
+
+I did not push, deploy, publish or change git remotes or config, and I used no network. I removed the temporary screenshot script and images.

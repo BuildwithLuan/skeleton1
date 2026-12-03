@@ -1,0 +1,152 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+jsdom's URL class breaks `new URL`; use node path instead.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks 10 to 15 are done and marked `[x]` in `tasks.md`. `npm test` (113 tests), `npm run test:invariants`, `npm run lint:flows` (0 findings, 0 schema failures) and `npm run build` all pass. A headless Chrome run of the built editor showed the claim flow with the light Halloween theme, the lint panel reporting "No findings", and 👻 on the `unknown` exits. After that I changed `editor/theme.css` so the green, red and grey exit dots show, and made the editor recenter on the flow after a load. I did not re-check either change in the browser. The claim and dinner pages loaded in the same run, but I only saw their status text.
+
+**Tasks completed**
+- **10 (block editor):** Blockly editor in `editor/`.
+  - Includes export, import, browser save and restore, Test_Run, and a lint panel that focuses the block a finding names.
+  - The `If` block has plain-words, draft, approved and inline-error fields, plus an Approve button that only writes the approved field when the draft parses.
+- **11:** checkpoint, marked `[x]`.
+- **12 (shared):** `apps/shared/` holds Resolve_Missing_Input, the result display and the theme CSS.
+- **13 (claim):** `apps/claim/`.
+  - Source-account table with per-cell evidence refs, evidence drawer and handoff preview.
+  - "Investigation checklist ready" label, and a button that records a human review.
+- **14 (dinner):** `apps/dinner/`.
+  - Allergy control starting at unknown.
+  - The candidate comes only from a READY or REVIEWED status whose trace ends at `Stop_Ready`.
+  - Handoff message for a declared allergy.
+- **15 (cross-app acceptance):** its only sub-task, 15.1, is optional (`[ ]*`) and left unticked. The cross-app revocation check is in `tests/unit/apps.test.js` and passes.
+
+I skipped every other `[ ]*` task. I also added `tests/unit/editor.test.js` and `tests/unit/apps.test.js` (not in the task list) to check my own work. Both run under jsdom, which Blockly already installs.
+
+**Design choices where the spec was silent**
+- **Graph model:** blocks are free-standing, and each exit is a dropdown naming the target block id, with "unwired" as the empty choice. Nested statement inputs can't express the shared targets in the claim flow.
+- **Save format:** saving stores only Flow JSON, so block positions are recomputed on load by a left-to-right layout. `conditionText` is saved as an extra key on `If` blocks, and the schema ignores it.
+- **Config change:** I set `base: './'` in `vite.config.js` (overridable with `BRANCHKIT_BASE`) so the build works from any path. This is part of task 17.1, which I did not otherwise touch.
+- **Test_Run input:** facts are typed as `id = value | evidenceRef` lines, and picking a fixture fills them in.
+- **Claim:** a blank date means UNKNOWN, and a "none on record" checkbox means ABSENT.
+- **Dinner:** a small synthetic menu picks the dish from pantry words and cuisine only. The page says it does not check ingredients or vouch for any dish.
+
+**Open problems**
+- Task 16 (checkpoint) and tasks 17 and 18 are not done. There is no README or third-party notice yet.
+- The editor bundle is about 690 kB, which triggers Vite's chunk-size warning.
+- Dragging blocks, renaming ids and clicking Approve in a real browser are untested. Only headless conversion, approval and id-guard logic have tests.
+- The editor shows connections as dropdowns, not drawn lines.

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BranchKit</title>
+  <link rel="stylesheet" href="./apps/shared/theme.css" />
+  <style>
+    .landing { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .landing a.card { display: block; color: inherit; text-decoration: none; }
+    .landing a.card:hover { border-color: var(--orange); }
+    .landing h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <header><span class="ghost">&#x1F47B;</span><h1>BranchKit</h1><small>stop-aware decision flows: unknown is never merged into "no"</small></header>
+  <main>
+    <p class="note">Every condition has three exits: yes, no and unknown. Missing information stops the flow instead of passing to "ready". The runtime has no AI and uses synthetic data only.</p>
+    <div class="landing" style="display:grid;gap:16px">
+      <a class="card" href="./editor/index.html"><h2>Block editor</h2><p>Assemble a flow from blocks, see its connectors, lint it (L1-L5) and trace a test run.</p></a>
+      <a class="card" href="./apps/claim/index.html"><h2>Claim triage assistant</h2><p>Investigation checklist for a property claim. No coverage, payout or fraud decision is made.</p></a>
+      <a class="card" href="./apps/dinner/index.html"><h2>Dinner menu picker</h2><p>Withholds a candidate while allergy facts are unresolved or declared. It does not certify any dish as safe.</p></a>
+    </div>
+  </main>
+</body>
+</html>
