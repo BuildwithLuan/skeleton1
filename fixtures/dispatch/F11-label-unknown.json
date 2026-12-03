@@ -1,0 +1,43 @@
+{
+  "name": "F11: dispatch, courier label postcode unknown",
+  "flowId": "dispatch",
+  "case": {
+    "facts": {
+      "deliveryPostcode@orderSystem": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-order"
+        ]
+      },
+      "deliveryPostcode@courierLabel": {
+        "tag": "UNKNOWN"
+      },
+      "deliveryPostcode@pickList": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-pick"
+        ]
+      },
+      "parcelWeightKg": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 2.5
+        },
+        "evidenceRefs": [
+          "synthetic-scale"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "WAITING_INPUT"
+}

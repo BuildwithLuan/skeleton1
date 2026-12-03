@@ -1,0 +1,99 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the editor, tests, and docs.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Sort order issue (F10 sorts before F8 within release); compare as a sorted-by-number set.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I added three sample flows (`release`, `dispatch`, `venue`) with fixtures F8 to F16, and committed them on main as `af563c6dafdbf571702e274aca32a2f5dc9df844`. `npm test` (149 tests), `npm run test:invariants`, `npm run lint:flows` and `npm run build` all pass. I did not open the editor in a browser, so the dropdown and the filtered fixture list are untested beyond unit tests.
+
+**The three flows**
+
+| Flow | Why it was chosen | Escalates to |
+|---|---|---|
+| `release` (release checklist) | It combines a numeric condition (`openCriticalIssues > 0`) with ABSENT versus UNKNOWN. A confirmed "no freeze notice" passes, an unanswered one stops, and a freeze notice that exists escalates. READY means "checklist ready", not a go decision. | release manager |
+| `dispatch` (parcel address check) | It uses a Conflict check over three sources (order system, courier label, pick list). Any unknown source stops the flow. Any differing source escalates. | dispatch supervisor |
+| `venue` (hall booking pre-check) | It uses the compound expression `expectedGuests > 120 or tablesRequested > 30`. Under three-valued logic, true or unknown escalates and false or unknown waits. A key holder confirmed absent escalates, while an unknown one waits. | venue coordinator |
+
+**Fixtures and expected statuses**
+
+| Flow | WAITING_INPUT | ESCALATED | READY |
+|---|---|---|---|
+| `release` | F8 (freeze notice unknown) | F9 (2 open critical issues) | F10 (freeze notice ABSENT) |
+| `dispatch` | F11 (courier label postcode unknown) | F12 (pick list postcode differs) | F13 (three postcodes agree) |
+| `venue` | F14 (tables unknown, 80 guests) | F15 (150 guests, tables unknown) | F16 (counts within limits, key holder known) |
+
+**Changes**
+- **Lint fixes:** the first lint run flagged L2 and L4 findings in `venue` and `release`. An ABSENT value could pass a numeric comparison, and one unknown exit led to ready. I added `is KNOWN` guard blocks and rewired the exit, and all five flows are now lint-clean.
+- **Editor:** `editor/main.js` adds the three samples to the dropdown. The Test run fixture list now shows only fixtures for the loaded sample.
+- **Extra fix:** choosing "(typed facts)" in the fixture list used to load fixture 0 into the facts box. I fixed that.
+- **Tests:** the fixtures, lint and editor tests now cover F1 to F16 and all five flows, plus the fixture filter and the sample list.
+- **Docs:** the README sample list and fixture table, and `docs/kiro-evidence/README.md` (new run row), are updated.
+- **Evidence log:** the CLI's own log for this run, `cli-run-07-samples.log`, was untracked in the workspace, so I committed it with the rest.
+
+Nothing was pushed, and I changed no git config or remotes. I used no network.

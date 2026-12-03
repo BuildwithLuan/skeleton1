@@ -42,6 +42,9 @@ export function formatFactLines(facts) {
   }).join("\n");
 }
 
+/** Fixtures whose flowId matches the loaded flow, in the given order. */
+export const fixturesFor = (all, flowId) => all.filter((f) => f.flowId === flowId);
+
 /**
  * @returns {{ok:true, result:object, highlighted:string[]}|{ok:false, error:string}}
  * `highlighted` holds the blockId of every Trace entry, in visit order.

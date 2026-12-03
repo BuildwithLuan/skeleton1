@@ -1,0 +1,107 @@
+{
+  "flowId": "dispatch",
+  "flowVersion": "0.1.0",
+  "start": "start",
+  "blocks": {
+    "start": {
+      "type": "Start",
+      "exits": {
+        "next": "askOrder"
+      }
+    },
+    "askOrder": {
+      "type": "Ask_Fact",
+      "id": "deliveryPostcode@orderSystem",
+      "prompt": "Delivery postcode per order system",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askLabel"
+      }
+    },
+    "askLabel": {
+      "type": "Ask_Fact",
+      "id": "deliveryPostcode@courierLabel",
+      "prompt": "Delivery postcode per courier label",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askPick"
+      }
+    },
+    "askPick": {
+      "type": "Ask_Fact",
+      "id": "deliveryPostcode@pickList",
+      "prompt": "Delivery postcode per pick list",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askWeight"
+      }
+    },
+    "askWeight": {
+      "type": "Ask_Fact",
+      "id": "parcelWeightKg",
+      "prompt": "Parcel weight in kg",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askNote"
+      }
+    },
+    "askNote": {
+      "type": "Ask_Fact",
+      "id": "giftNote",
+      "prompt": "Gift note text (ABSENT = confirmed no note)",
+      "required": false,
+      "absentAllowed": true,
+      "exits": {
+        "next": "checkPostcode"
+      }
+    },
+    "checkPostcode": {
+      "type": "Conflict_Check",
+      "factId": "deliveryPostcode",
+      "sources": [
+        "orderSystem",
+        "courierLabel",
+        "pickList"
+      ],
+      "exits": {
+        "agree": "checkWeight",
+        "conflict": "escalatePostcode",
+        "unknown": "requestPostcode"
+      }
+    },
+    "checkWeight": {
+      "type": "If",
+      "expression": "parcelWeightKg is KNOWN",
+      "exits": {
+        "yes": "ready",
+        "no": "requestWeight",
+        "unknown": "requestWeight"
+      }
+    },
+    "requestPostcode": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "deliveryPostcode@orderSystem",
+        "deliveryPostcode@courierLabel",
+        "deliveryPostcode@pickList"
+      ]
+    },
+    "requestWeight": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "parcelWeightKg"
+      ]
+    },
+    "escalatePostcode": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "dispatch supervisor"
+    },
+    "ready": {
+      "type": "Stop_Ready"
+    }
+  }
+}

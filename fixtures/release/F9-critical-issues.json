@@ -1,0 +1,37 @@
+{
+  "name": "F9: release, open critical issues",
+  "flowId": "release",
+  "case": {
+    "facts": {
+      "openCriticalIssues": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 2
+        },
+        "evidenceRefs": [
+          "synthetic-tracker"
+        ]
+      },
+      "rollbackPlan": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "rollback-plan-07"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-R1"
+        ]
+      },
+      "freezeNotice": {
+        "tag": "ABSENT",
+        "evidenceRefs": [
+          "synthetic-calendar"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "ESCALATED",
+  "expectedHandoffTarget": "release manager"
+}

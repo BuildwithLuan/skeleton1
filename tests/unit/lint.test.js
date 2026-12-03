@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { lint, checkL1, checkL3, checkL4, checkL5 } from "../../core/lint/index.js";
+import { readFileSync, readdirSync } from "node:fs";
 import { main } from "../../core/lint/cli.js";
 
 const good = () => ({
@@ -97,5 +98,31 @@ describe("lint", () => {
       expect(main([bad])).toBe(1);
       expect(main([join(dir, "missing.json")])).toBe(1);
     } finally { console.log = log; rmSync(dir, { recursive: true }); }
+  });
+});
+
+describe("sample flows", () => {
+  const dir = new URL("../../flows/", import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".flow.json")).sort();
+  it("includes claim, dinner and the three added samples", () => {
+    expect(files).toEqual(["claim", "dinner", "dispatch", "release", "venue"].map((n) => `${n}.flow.json`));
+  });
+  it.each(files)("%s is versioned and lint-clean", (f) => {
+    const flow = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+    expect(flow.flowId).toBe(f.replace(".flow.json", ""));
+    expect(flow.flowVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(lint(flow)).toEqual([]);
+  });
+  it.each(["release", "dispatch", "venue"])("%s has an escalate stop and, for the unknown exits, no path to ready", (n) => {
+    const flow = JSON.parse(readFileSync(new URL(`${n}.flow.json`, dir), "utf8"));
+    const types = Object.values(flow.blocks).map((b) => b.type);
+    expect(types).toContain("Stop_Escalate");
+    expect(types).toContain("Stop_Request_Input");
+    expect(types).toContain("Stop_Ready");
+  });
+  it("conflict check is used by dispatch and ABSENT by release", () => {
+    const rd = (n) => JSON.parse(readFileSync(new URL(`${n}.flow.json`, dir), "utf8"));
+    expect(Object.values(rd("dispatch").blocks).some((b) => b.type === "Conflict_Check")).toBe(true);
+    expect(JSON.stringify(rd("release"))).toContain("is ABSENT");
   });
 });

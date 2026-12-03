@@ -1,0 +1,56 @@
+{
+  "name": "F13: dispatch, three postcodes agree, gift note ABSENT",
+  "flowId": "dispatch",
+  "case": {
+    "facts": {
+      "deliveryPostcode@orderSystem": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-order"
+        ]
+      },
+      "deliveryPostcode@courierLabel": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-label"
+        ]
+      },
+      "deliveryPostcode@pickList": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-pick"
+        ]
+      },
+      "parcelWeightKg": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 2.5
+        },
+        "evidenceRefs": [
+          "synthetic-scale"
+        ]
+      },
+      "giftNote": {
+        "tag": "ABSENT",
+        "evidenceRefs": [
+          "synthetic-order"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "READY"
+}

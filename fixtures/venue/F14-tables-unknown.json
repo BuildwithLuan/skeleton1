@@ -1,0 +1,33 @@
+{
+  "name": "F14: venue, tables requested unknown, guests under limit",
+  "flowId": "venue",
+  "case": {
+    "facts": {
+      "expectedGuests": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 80
+        },
+        "evidenceRefs": [
+          "synthetic-form"
+        ]
+      },
+      "tablesRequested": {
+        "tag": "UNKNOWN"
+      },
+      "keyHolder": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "Synthetic Person A"
+        },
+        "evidenceRefs": [
+          "synthetic-roster"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "WAITING_INPUT"
+}

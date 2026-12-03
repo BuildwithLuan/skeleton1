@@ -1,0 +1,40 @@
+{
+  "name": "F16: venue, counts within limits, key holder known",
+  "flowId": "venue",
+  "case": {
+    "facts": {
+      "expectedGuests": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 80
+        },
+        "evidenceRefs": [
+          "synthetic-form"
+        ]
+      },
+      "tablesRequested": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 12
+        },
+        "evidenceRefs": [
+          "synthetic-form"
+        ]
+      },
+      "keyHolder": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "Synthetic Person A"
+        },
+        "evidenceRefs": [
+          "synthetic-roster"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "READY"
+}

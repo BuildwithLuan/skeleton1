@@ -1,0 +1,34 @@
+{
+  "name": "F15: venue, guests over limit while tables unknown",
+  "flowId": "venue",
+  "case": {
+    "facts": {
+      "expectedGuests": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 150
+        },
+        "evidenceRefs": [
+          "synthetic-form"
+        ]
+      },
+      "tablesRequested": {
+        "tag": "UNKNOWN"
+      },
+      "keyHolder": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "Synthetic Person A"
+        },
+        "evidenceRefs": [
+          "synthetic-roster"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "ESCALATED",
+  "expectedHandoffTarget": "venue coordinator"
+}

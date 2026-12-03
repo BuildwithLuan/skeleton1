@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import * as Blockly from "blockly";
 import { registerBlocks, flowBlocks, idOf, approveIfBlock, installGuards } from "../../editor/blocks/definitions.js";
 import { BLOCK_SPECS, GHOST } from "../../editor/blocks/specs.js";
 import { workspaceToFlow, flowToWorkspace } from "../../editor/storage/workspace.js";
 import { parseFlowText, saveToStorage, restoreFromStorage } from "../../editor/storage/files.js";
-import { testRun, parseFactLines, formatFactLines } from "../../editor/testrun/index.js";
+import { testRun, parseFactLines, formatFactLines, fixturesFor } from "../../editor/testrun/index.js";
 import { lintReport } from "../../editor/lintpanel/index.js";
 import { edgesOf, takenEdgeKeys } from "../../editor/connectors/edges.js";
 import { flowToDescriptors } from "../../editor/storage/flow-model.js";
@@ -18,7 +18,7 @@ registerBlocks();
 const meta = (f) => ({ flowId: f.flowId, flowVersion: f.flowVersion });
 
 describe("editor conversion", () => {
-  it.each(["claim", "dinner"])("%s flow round-trips through the workspace", (n) => {
+  it.each(["claim", "dinner", "release", "dispatch", "venue"])("%s flow round-trips through the workspace", (n) => {
     const f = flow(n);
     const ws = new Blockly.Workspace();
     flowToWorkspace(ws, f);
@@ -122,7 +122,7 @@ describe("connectors and layout", () => {
     expect(r.result.trace.at(-1).reason).toBe("ready: all required facts satisfied");
   });
   it("layout is top-to-bottom: depth is the row, chains stack in one column, siblings sit side by side", () => {
-    for (const name of ["claim", "dinner"]) {
+    for (const name of ["claim", "dinner", "release", "dispatch", "venue"]) {
       const f = flow(name);
       const d = flowToDescriptors(f);
       const at = Object.fromEntries(d.map((x) => [x.id, x]));
@@ -148,5 +148,20 @@ describe("connectors and layout", () => {
     const rows = new Set(sib.map((x) => x.y));
     expect(new Set(sib.map((x) => x.x)).size).toBeGreaterThan(1);
     expect(rows.size).toBeLessThanOrEqual(sib.length);
+  });
+});
+
+describe("sample flows in the editor", () => {
+  it("fixturesFor keeps only fixtures for the loaded flow", () => {
+    const all = [{ flowId: "a", name: "1" }, { flowId: "b", name: "2" }, { flowId: "a", name: "3" }];
+    expect(fixturesFor(all, "a").map((f) => f.name)).toEqual(["1", "3"]);
+    expect(fixturesFor(all, "none")).toEqual([]);
+  });
+  it("main.js offers every flows/*.flow.json as a sample", () => {
+    const src = readFileSync(resolve(process.cwd(), "editor/main.js"), "utf8");
+    const ids = readdirSync(resolve(process.cwd(), "flows")).filter((f) => f.endsWith(".flow.json")).map((f) => f.replace(".flow.json", ""));
+    expect(ids.length).toBeGreaterThanOrEqual(5);
+    for (const id of ids) expect(src).toContain(`../flows/${id}.flow.json`);
+    for (const id of ids) expect(src).toMatch(new RegExp(`\\b${id}:\\s*${id}Flow`));
   });
 });

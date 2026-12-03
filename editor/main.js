@@ -5,16 +5,20 @@ import { registerBlocks, toolboxDefinition, installGuards, flowBlocks, idOf } fr
 import { BLOCKLY_TO_FLOW } from "./blocks/specs.js";
 import { workspaceToFlow, flowToWorkspace } from "./storage/workspace.js";
 import { exportFlowFile, parseFlowText, saveToStorage, restoreFromStorage } from "./storage/files.js";
-import { testRun, formatFactLines } from "./testrun/index.js";
+import { testRun, formatFactLines, fixturesFor } from "./testrun/index.js";
 import { lintReport } from "./lintpanel/index.js";
 import { createOverlay } from "./connectors/overlay.js";
 import { validateFlow } from "../core/schema/index.js";
 import claimFlow from "../flows/claim.flow.json";
 import dinnerFlow from "../flows/dinner.flow.json";
+import releaseFlow from "../flows/release.flow.json";
+import dispatchFlow from "../flows/dispatch.flow.json";
+import venueFlow from "../flows/venue.flow.json";
 
 const fixtureModules = import.meta.glob("../fixtures/*/*.json", { eager: true, import: "default" });
-const fixtures = Object.keys(fixtureModules).sort().map((k) => fixtureModules[k]);
-const samples = { claim: claimFlow, dinner: dinnerFlow };
+const allFixtures = Object.keys(fixtureModules).sort().map((k) => fixtureModules[k]);
+const samples = { claim: claimFlow, dinner: dinnerFlow, release: releaseFlow, dispatch: dispatchFlow, venue: venueFlow };
+let fixtures = [];
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -49,6 +53,7 @@ function loadFlow(flow) {
   $("flow-id").value = flow.flowId;
   $("flow-version").value = flow.flowVersion;
   flowToWorkspace(ws, flow);
+  showFixturesFor(flow.flowId);
   clearHighlight();
   refreshLint();
   fitView();
@@ -134,9 +139,14 @@ function runTest() {
 }
 $("btn-run").addEventListener("click", runTest);
 const fixtureSel = $("fixture");
-fixtures.forEach((f, i) => fixtureSel.append(new Option(f.name, String(i))));
+// Only fixtures written for the loaded flow are offered.
+function showFixturesFor(flowId) {
+  fixtures = fixturesFor(allFixtures, flowId);
+  fixtureSel.replaceChildren(new Option("(typed facts)", ""));
+  fixtures.forEach((f, i) => fixtureSel.append(new Option(f.name, String(i))));
+}
 fixtureSel.addEventListener("change", () => {
-  const f = fixtures[Number(fixtureSel.value)];
+  const f = fixtureSel.value === "" ? null : fixtures[Number(fixtureSel.value)];
   if (f) $("facts").value = formatFactLines(f.case.facts);
 });
 

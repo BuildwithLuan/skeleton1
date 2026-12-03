@@ -9,6 +9,10 @@ A skeleton for **stop-aware decision flows**. A designer assembles a procedure f
 - `editor/`: block editor (Blockly) with connector lines, lint panel and Test_Run trace.
 - `apps/claim`: property claim triage assistant. READY is shown as "Investigation checklist ready". It makes no eligibility, coverage, payout or fraud decision. REVIEWED records a human review, not a decision.
 - `apps/dinner`: dinner menu picker. It only withholds a candidate while allergy facts are unresolved or declared. It does not certify any dish as safe.
+- Three more editor samples, each built to show what the third `unknown` exit stops (all synthetic, none makes an eligibility, coverage, payout, fraud, medical, legal or food-safety decision):
+  - `release`: release checklist. A numeric condition (`openCriticalIssues > 0`) and ABSENT versus UNKNOWN: a confirmed "no freeze notice" passes, an unanswered one stops. READY is "checklist ready", not a go decision.
+  - `dispatch`: parcel dispatch address check. A Conflict check over three sources (order system, courier label, pick list). Any unknown source stops, any differing source escalates.
+  - `venue`: community hall booking pre-check. A compound expression (`expectedGuests > 120 or tablesRequested > 30`) under three-valued logic: true or unknown escalates, false or unknown waits. ABSENT key holder escalates, UNKNOWN waits.
 - `core/`: schema, expression language, engine, lint (L1-L5). No AI and no network calls at runtime.
 
 All data is synthetic.
@@ -30,7 +34,7 @@ npm run dev:dinner    # dinner app
 npm run build         # static build in dist/ (landing page, editor, claim, dinner)
 ```
 
-`dist/index.html` is a landing page linking the three pages. Set `BRANCHKIT_BASE` (for example `/branchkit/`) for a GitHub Pages sub-path. The build needs no server. `.github/workflows/pages.yml` runs the tests, lints the flows and deploys `dist/` to GitHub Pages on push to `main`.
+`dist/index.html` is a landing page linking the three pages. The extra samples live in the editor only. Set `BRANCHKIT_BASE` (for example `/branchkit/`) for a GitHub Pages sub-path. The build needs no server. `.github/workflows/pages.yml` runs the tests, lints the flows and deploys `dist/` to GitHub Pages on push to `main`.
 
 ## Checks
 
@@ -42,7 +46,7 @@ npm run lint:flows       # branch lint L1-L5 on flows/*.json; non-zero exit on f
 
 ## Fixture walkthrough
 
-`fixtures/` holds seven synthetic cases (F1-F7). In the editor, load sample `claim` or `dinner`, pick a fixture in "Test run" and press Run. Visited blocks and the connectors the run took are highlighted, and the trace is listed beside the flow.
+`fixtures/` holds sixteen synthetic cases (F1-F16). In the editor, load a sample (`claim`, `dinner`, `release`, `dispatch` or `venue`), pick a fixture in "Test run" and press Run. The fixture list shows only the fixtures for the loaded sample. Visited blocks and the connectors the run took are highlighted, and the trace is listed beside the flow.
 
 | Fixture | App | Expected status |
 |---|---|---|
@@ -53,6 +57,15 @@ npm run lint:flows       # branch lint L1-L5 on flows/*.json; non-zero exit on f
 | F5 allergies unknown | dinner | WAITING_INPUT, no candidate |
 | F6 allergy declared | dinner | ESCALATED, no candidate |
 | F7 allergies absent, facts complete | dinner | READY, candidate shown |
+| F8 freeze notice unknown | release | WAITING_INPUT |
+| F9 two open critical issues | release | ESCALATED (release manager) |
+| F10 freeze notice ABSENT, facts complete | release | READY |
+| F11 courier label postcode unknown | dispatch | WAITING_INPUT |
+| F12 pick list postcode differs | dispatch | ESCALATED (dispatch supervisor) |
+| F13 three postcodes agree, gift note ABSENT | dispatch | READY |
+| F14 tables requested unknown, guests under limit | venue | WAITING_INPUT |
+| F15 guests over limit while tables unknown | venue | ESCALATED (venue coordinator) |
+| F16 counts within limits, key holder known | venue | READY |
 
 ## Limitations and non-goals
 

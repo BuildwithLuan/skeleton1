@@ -1,0 +1,51 @@
+{
+  "name": "F12: dispatch, pick list postcode differs",
+  "flowId": "dispatch",
+  "case": {
+    "facts": {
+      "deliveryPostcode@orderSystem": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-order"
+        ]
+      },
+      "deliveryPostcode@courierLabel": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-1042"
+        },
+        "evidenceRefs": [
+          "synthetic-label"
+        ]
+      },
+      "deliveryPostcode@pickList": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "SYN-2077"
+        },
+        "evidenceRefs": [
+          "synthetic-pick"
+        ]
+      },
+      "parcelWeightKg": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 2.5
+        },
+        "evidenceRefs": [
+          "synthetic-scale"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "ESCALATED",
+  "expectedHandoffTarget": "dispatch supervisor"
+}

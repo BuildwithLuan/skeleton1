@@ -1,0 +1,117 @@
+{
+  "flowId": "release",
+  "flowVersion": "0.1.0",
+  "start": "start",
+  "blocks": {
+    "start": {
+      "type": "Start",
+      "exits": {
+        "next": "askIssues"
+      }
+    },
+    "askIssues": {
+      "type": "Ask_Fact",
+      "id": "openCriticalIssues",
+      "prompt": "Open critical issues (count)",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askRollback"
+      }
+    },
+    "askRollback": {
+      "type": "Ask_Fact",
+      "id": "rollbackPlan",
+      "prompt": "Rollback plan reference",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askFreeze"
+      }
+    },
+    "askFreeze": {
+      "type": "Ask_Fact",
+      "id": "freezeNotice",
+      "prompt": "Change-freeze notice reference (ABSENT = confirmed no notice)",
+      "required": true,
+      "absentAllowed": true,
+      "exits": {
+        "next": "checkIssues"
+      }
+    },
+    "checkIssues": {
+      "type": "If",
+      "expression": "openCriticalIssues > 0",
+      "exits": {
+        "yes": "escalateIssues",
+        "no": "checkIssuesKnown",
+        "unknown": "requestIssues"
+      }
+    },
+    "checkIssuesKnown": {
+      "type": "If",
+      "expression": "openCriticalIssues is KNOWN",
+      "exits": {
+        "yes": "checkFreeze",
+        "no": "requestIssues",
+        "unknown": "requestIssues"
+      }
+    },
+    "checkFreeze": {
+      "type": "If",
+      "expression": "freezeNotice is KNOWN",
+      "exits": {
+        "yes": "escalateFreeze",
+        "no": "checkFreezeAbsent",
+        "unknown": "requestFreeze"
+      }
+    },
+    "checkFreezeAbsent": {
+      "type": "If",
+      "expression": "freezeNotice is ABSENT",
+      "exits": {
+        "yes": "checkRollback",
+        "no": "requestFreeze",
+        "unknown": "requestFreeze"
+      }
+    },
+    "checkRollback": {
+      "type": "If",
+      "expression": "rollbackPlan is KNOWN",
+      "exits": {
+        "yes": "ready",
+        "no": "requestRollback",
+        "unknown": "requestRollback"
+      }
+    },
+    "requestIssues": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "openCriticalIssues"
+      ]
+    },
+    "requestFreeze": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "freezeNotice"
+      ]
+    },
+    "requestRollback": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "rollbackPlan"
+      ]
+    },
+    "escalateIssues": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "release manager"
+    },
+    "escalateFreeze": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "release manager"
+    },
+    "ready": {
+      "type": "Stop_Ready"
+    }
+  }
+}

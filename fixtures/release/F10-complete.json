@@ -1,0 +1,36 @@
+{
+  "name": "F10: release, freeze notice ABSENT, facts complete",
+  "flowId": "release",
+  "case": {
+    "facts": {
+      "openCriticalIssues": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "number",
+          "value": 0
+        },
+        "evidenceRefs": [
+          "synthetic-tracker"
+        ]
+      },
+      "rollbackPlan": {
+        "tag": "KNOWN",
+        "value": {
+          "kind": "string",
+          "value": "rollback-plan-07"
+        },
+        "evidenceRefs": [
+          "synthetic-doc-R1"
+        ]
+      },
+      "freezeNotice": {
+        "tag": "ABSENT",
+        "evidenceRefs": [
+          "synthetic-calendar"
+        ]
+      }
+    },
+    "inputRevision": 0
+  },
+  "expectedStatus": "READY"
+}
