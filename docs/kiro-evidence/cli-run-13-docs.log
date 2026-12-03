@@ -15,3 +15,16 @@
 [tool] Run Command
 [tool] status: InProgress
 [tool] status: InProgress
+[tool] status: Completed
+All four documentation edits are committed on `main` as fa5ed88, "Docs: accurate hook account, judge path, try-it links". The commit has no Co-Authored-By line, and I did not push.
+
+- **Checks:** `npm test` passed with 15 files and 150 tests, and that run includes the invariant test. I didn't read the lint output closely. I only saw the end of its JSON, and `npm run test:invariants` wasn't run on its own.
+- **README.md:** I added the "Try it" list and the "What Kiro fixed" list with 3 linked bullets after the "Built with Kiro" paragraph. The "Agent hook" bullet now follows hook-run-01.md, and "reported the L2 leak" is gone. The Provenance section is unchanged.
+- **docs/PRD.md:** The planning-document line sits under the Status line. No sections were touched.
+- **docs/kiro-evidence/README.md:**
+  - **Judge path:** The "Judge path" section has four numbered links.
+  - **Run 11 row:** It now says the commit is 3fa3dfa, now on `main`, and links `cli-run-11-ci-node24.log`.
+  - **New rows:** Rows for push run 12 and docs run 13 link their logs.
+- **Logs:** `cli-run-12-push.log` and `cli-run-13-docs.log` already existed untracked, and I committed them as they were.
+
+For the "Spec and steering" item in the Judge path, I linked the `.kiro/specs/branchkit/` and `.kiro/steering/` folders with relative paths. I didn't check that those links resolve on GitHub.
