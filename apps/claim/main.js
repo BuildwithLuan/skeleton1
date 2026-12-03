@@ -1,13 +1,14 @@
 // Claim page. Renders the latest EngineResult; every change calls core/engine.
 // No network, no model calls. Fixtures are bundled at build time.
 import claimFlow from "../../flows/claim.flow.json";
-import { renderResult, el } from "../shared/result-view.js";
+import { sortFixtures } from "../../core/model/index.js";
+import { renderResult } from "../shared/result-view.js";
+import { el, labelled, textInput, errorNote, sampleSelect, outstandingSection } from "../shared/dom.js";
 import { mount, scheduleRender } from "../shared/render.js";
 import { listOutstanding } from "../shared/resolve-missing-input.js";
 import { ACCOUNTS, answerMissing, DATE_FIELDS, NOT_A_DECISION, acknowledgeResult, evidenceFor, factIdOf, handoffPreview, setAccountDate, setRoofPhoto, startCase, statusLabel } from "./case.js";
 
-const fixtureModules = import.meta.glob("../../fixtures/claim/*.json", { eager: true, import: "default" });
-const fixtures = Object.keys(fixtureModules).sort().map((k) => fixtureModules[k]);
+const fixtures = sortFixtures(Object.values(import.meta.glob("../../fixtures/claim/*.json", { eager: true, import: "default" })));
 
 let state = startCase(claimFlow);
 let drawerFact = null;
@@ -15,45 +16,78 @@ let message = "";
 
 const valueText = (fact) => (fact?.tag === "KNOWN" ? String(fact.value.value) : "");
 const refText = (fact) => (fact?.evidenceRefs?.[0] === "entered-by-user" ? "" : (fact?.evidenceRefs?.[0] ?? ""));
+const tagBadge = (fact) => { const tag = fact?.tag ?? "UNKNOWN"; return el("span", `tag tag-${tag}`, tag); };
 
 function commit(r) {
   if (r.ok) { state = { ...state, result: r.result }; message = ""; } else message = r.error;
   scheduleRender(render);
 }
-const label = (node, text) => { node.setAttribute("aria-label", text); return node; };
 
-function accountTable() {
-  const t = el("table");
-  const head = el("tr");
-  head.append(el("th", null, "Source account"), ...DATE_FIELDS.map((f) => el("th", null, f.label)));
-  t.append(head);
+function showEvidenceButton(factId, name) {
+  const b = labelled(el("button", "secondary", "Evidence"), name);
+  b.addEventListener("click", () => { drawerFact = factId; scheduleRender(render); });
+  return b;
+}
+
+/** One date fact of one account: state, date, evidence ref, "none on record", evidence button. */
+function dateCell(field, account) {
+  const id = factIdOf(field.key, account);
+  const fact = state.result.facts[id];
+  const date = textInput({ placeholder: "YYYY-MM-DD", name: `${field.label}, ${account}`, value: valueText(fact) });
+  const ev = textInput({ placeholder: "Evidence ref", name: `${field.label} evidence ref, ${account}`, value: refText(fact) });
+  const none = el("input");
+  none.type = "checkbox";
+  none.checked = fact?.tag === "ABSENT";
+  const apply = () => commit(setAccountDate(state, field.key, account, { text: date.value, absent: none.checked, evidence: ev.value }));
+  for (const control of [date, ev, none]) control.addEventListener("change", apply);
+
+  const cell = el("div", "fact-cell");
+  const head = el("div", "cell-head");
+  head.append(el("strong", null, field.label), tagBadge(fact));
+  const noneLabel = el("label", "check");
+  noneLabel.append(none, el("span", null, "None on record"));
+  const actions = el("div", "row");
+  actions.append(noneLabel, showEvidenceButton(id, `Show evidence for ${field.label}, ${account}`));
+  cell.append(head, date, ev, actions);
+  return cell;
+}
+
+function accountsSection() {
+  const box = el("section");
+  box.append(el("h2", null, "Source accounts"));
   for (const account of ACCOUNTS) {
-    const tr = el("tr");
-    tr.append(el("th", null, account));
-    for (const f of DATE_FIELDS) {
-      const id = factIdOf(f.key, account);
-      const fact = state.result.facts[id];
-      const date = el("input"); date.type = "text"; date.placeholder = "YYYY-MM-DD"; date.value = valueText(fact); date.size = 11; label(date, `${f.label}, ${account}`);
-      const ev = el("input"); ev.type = "text"; ev.placeholder = "evidence ref"; ev.value = refText(fact); ev.size = 14; label(ev, `${f.label} evidence ref, ${account}`);
-      const none = el("input"); none.type = "checkbox"; none.checked = fact?.tag === "ABSENT";
-      const apply = () => commit(setAccountDate(state, f.key, account, { text: date.value, absent: none.checked, evidence: ev.value }));
-      date.addEventListener("change", apply); ev.addEventListener("change", apply); none.addEventListener("change", apply);
-      const show = el("button", "secondary", "evidence"); label(show, `Show evidence for ${f.label}, ${account}`);
-      show.addEventListener("click", () => { drawerFact = id; scheduleRender(render); });
-      const td = el("td");
-      const l = el("label", null, " none on record"); l.prepend(none);
-      td.append(el("div", null, `${fact?.tag ?? "UNKNOWN"}`), date, ev, l, show);
-      tr.append(td);
-    }
-    t.append(tr);
+    const block = el("div", "account");
+    block.append(el("h3", null, account));
+    const grid = el("div", "fact-grid");
+    grid.append(...DATE_FIELDS.map((f) => dateCell(f, account)));
+    block.append(grid);
+    box.append(block);
   }
-  return t;
+  box.append(roofPhotoRow());
+  if (message) box.append(errorNote(message));
+  return box;
+}
+
+function roofPhotoRow() {
+  const fact = state.result.facts.roofPhoto;
+  const photo = textInput({ placeholder: "Photo reference", name: "Roof photo reference", value: valueText(fact) });
+  const ev = textInput({ placeholder: "Evidence ref", name: "Roof photo evidence ref", value: refText(fact) });
+  const apply = () => commit(setRoofPhoto(state, photo.value, ev.value));
+  photo.addEventListener("change", apply);
+  ev.addEventListener("change", apply);
+  const cell = el("div", "fact-cell wide");
+  const head = el("div", "cell-head");
+  head.append(el("strong", null, "Roof photo"), tagBadge(fact));
+  const row = el("div", "row");
+  row.append(photo, ev, showEvidenceButton("roofPhoto", "Show evidence for Roof photo"));
+  cell.append(head, row);
+  return cell;
 }
 
 function drawer() {
   const box = el("section", "drawer");
   box.append(el("h3", null, "Evidence drawer"));
-  if (!drawerFact) { box.append(el("p", "note", "Choose \"evidence\" on a fact to list its evidence refs.")); return box; }
+  if (!drawerFact) { box.append(el("p", "note", "Choose \"Evidence\" on a fact to list its evidence refs.")); return box; }
   const refs = evidenceFor(state.result, drawerFact);
   box.append(el("p", null, `Fact: ${drawerFact}`));
   if (refs.length === 0) box.append(el("p", "note", "No evidence refs recorded."));
@@ -62,74 +96,59 @@ function drawer() {
 }
 
 function outstanding() {
+  return outstandingSection(listOutstanding(state.result, state.flow), (item, row) => {
+    const input = textInput({ placeholder: item.factId.startsWith("dateOfLoss") ? "YYYY-MM-DD" : "Answer", name: `Answer for ${item.factId}` });
+    const submit = el("button", null, "Submit");
+    submit.addEventListener("click", () => commit(answerMissing(state, item.factId, input.value)));
+    row.append(input, submit);
+  });
+}
+
+function handoffCard() {
+  const ho = handoffPreview(state);
+  if (!ho) return null;
+  const card = el("div", "handoff card");
+  card.append(el("h3", null, `Handoff preview: ${ho.target}`));
+  ho.reasons.forEach((r) => card.append(el("p", null, r)));
+  card.append(el("p", "refs", `Evidence: ${ho.evidenceRefs.join(", ") || "none recorded"}`), el("p", "note", ho.note));
+  return card;
+}
+
+function reviewRow() {
+  const row = el("div", "row");
+  const who = textInput({ placeholder: "Reviewer name", name: "Reviewer name" });
+  const record = el("button", null, "Record human review");
+  record.addEventListener("click", () => {
+    const r = acknowledgeResult(state, who.value);
+    if (r.ok) { state = { ...state, result: r.result }; message = ""; } else message = r.error.message;
+    render();
+  });
+  row.append(who, record);
+  return row;
+}
+
+function resultSection() {
   const box = el("section");
-  box.append(el("h3", null, "Resolve missing input"));
-  const items = listOutstanding(state.result, state.flow);
-  if (items.length === 0) { box.append(el("p", "note", "Nothing outstanding.")); return box; }
-  for (const it of items) {
-    const row = el("div", "row");
-    const input = el("input"); input.type = "text"; input.placeholder = it.factId.startsWith("dateOfLoss") ? "YYYY-MM-DD" : "answer"; label(input, `Answer for ${it.factId}`);
-    const b = el("button", null, "Submit");
-    b.addEventListener("click", () => commit(answerMissing(state, it.factId, input.value)));
-    row.append(el("span", null, `${it.prompt} (${it.factId})`), input, b);
-    box.append(row);
-  }
+  box.append(el("h2", null, "Result"), renderResult(state.result, { statusText: statusLabel(state) }));
+  const handoff = handoffCard();
+  if (handoff) box.append(handoff);
+  if (state.result.status === "READY") box.append(reviewRow());
+  return box;
+}
+
+function introSection() {
+  const box = el("section");
+  box.append(el("p", "ghost-note", NOT_A_DECISION), sampleSelect(fixtures, (f) => {
+    state = startCase(claimFlow, f.case.facts, f.case.inputRevision);
+    drawerFact = null;
+    message = "";
+    render();
+  }));
   return box;
 }
 
 function render() {
-  const app = document.getElementById("app");
-  const parts = [];
-  const intro = el("section");
-  intro.append(el("p", "ghost-note", NOT_A_DECISION));
-  const sel = el("select"); label(sel, "Load a synthetic sample");
-  sel.append(new Option("Load a synthetic sample...", ""));
-  fixtures.forEach((f, i) => sel.append(new Option(f.name, String(i))));
-  sel.addEventListener("change", () => {
-    const f = fixtures[Number(sel.value)];
-    if (f) { state = startCase(claimFlow, f.case.facts, f.case.inputRevision); drawerFact = null; message = ""; render(); }
-  });
-  intro.append(sel);
-  parts.push(intro);
-
-  const table = el("section"); table.append(el("h2", null, "Source accounts"), accountTable());
-  const roofFact = state.result.facts.roofPhoto;
-  const roof = el("div", "row");
-  const roofIn = el("input"); roofIn.type = "text"; roofIn.placeholder = "roof photo reference"; label(roofIn, "Roof photo reference"); roofIn.value = valueText(roofFact);
-  const roofEv = el("input"); roofEv.type = "text"; roofEv.placeholder = "evidence ref"; label(roofEv, "Roof photo evidence ref"); roofEv.value = refText(roofFact);
-  const roofApply = () => commit(setRoofPhoto(state, roofIn.value, roofEv.value));
-  roofIn.addEventListener("change", roofApply); roofEv.addEventListener("change", roofApply);
-  const roofShow = el("button", "secondary", "evidence");
-  roofShow.addEventListener("click", () => { drawerFact = "roofPhoto"; scheduleRender(render); });
-  roof.append(el("span", null, `Roof photo (${roofFact?.tag ?? "UNKNOWN"})`), roofIn, roofEv, roofShow);
-  table.append(roof);
-  if (message) { const err = el("p", "err", message); err.setAttribute("role", "alert"); table.append(err); }
-  parts.push(table);
-
-  const res = el("section");
-  res.append(el("h2", null, "Result"), renderResult(state.result, { statusText: statusLabel(state) }));
-  const ho = handoffPreview(state);
-  if (ho) {
-    const h = el("div", "handoff card");
-    h.append(el("h3", null, `Handoff preview: ${ho.target}`));
-    ho.reasons.forEach((r) => h.append(el("p", null, r)));
-    h.append(el("p", "refs", `Evidence: ${ho.evidenceRefs.join(", ") || "none recorded"}`), el("p", "note", ho.note));
-    res.append(h);
-  }
-  if (state.result.status === "READY") {
-    const row = el("div", "row");
-    const who = el("input"); who.type = "text"; who.placeholder = "reviewer name"; label(who, "Reviewer name");
-    const b = el("button", null, "Record human review");
-    b.addEventListener("click", () => {
-      const r = acknowledgeResult(state, who.value);
-      if (r.ok) { state = { ...state, result: r.result }; message = ""; } else message = r.error.message;
-      render();
-    });
-    row.append(who, b);
-    res.append(row);
-  }
-  parts.push(res, outstanding(), drawer());
-  mount(app, parts);
+  mount(document.getElementById("app"), [introSection(), accountsSection(), resultSection(), outstanding(), drawer()]);
 }
 
 render();

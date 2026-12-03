@@ -1,31 +1,79 @@
-:root { --bg: #fff4e0; --panel: #fffaf0; --ink: #2b2233; --orange: #f28c28; --purple: #6b3fa0; --line: #e8cfa6; --ok: #2f7d4f; --bad: #b3262e; --warn: #8a6100; }
+/* Light Halloween theme shared by the landing page, the apps and the editor. */
+:root {
+  --bg: #fff4e0; --panel: #fffaf0; --ink: #2b2233; --muted: #5f5070; --line: #e8cfa6;
+  --orange: #f28c28; --orange-hover: #ffa94d; --purple: #6b3fa0; --lilac: #e7d9f7;
+  --ok: #2f7d4f; --ok-bg: #e1f3e8; --bad: #b3262e; --bad-bg: #fde2e1; --warn: #7a5200; --warn-bg: #fff0c2;
+  --radius: 12px; --control-h: 38px;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
-header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--purple); color: #fff4e0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
+
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 10px 20px; background: var(--purple); color: #fff4e0; }
 header h1 { font-size: 20px; margin: 0; }
-header .ghost { font-size: 28px; }
+header .ghost { font-size: 28px; line-height: 1; }
+header small { opacity: 0.9; font-size: 13px; }
+
 main { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-section, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-h2, h3 { color: var(--purple); margin: 4px 0 8px; }
-button { background: var(--orange); color: var(--ink); border: 0; border-radius: 14px; padding: 5px 14px; font-weight: 600; cursor: pointer; }
-button.secondary { background: #e7d9f7; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
-input[type=text], input[type=date], select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
-.status { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
-.status-READY, .status-REVIEWED { color: var(--ok); }
-.status-ESCALATED { color: var(--bad); }
-.status-WAITING_INPUT { color: var(--warn); }
-.versions { font-size: 12px; color: #6a5a7a; margin: 0 0 8px; }
-.err { color: var(--bad); font-size: 13px; }
-.note { font-size: 13px; color: #6a5a7a; }
-.ghost-note::before { content: "\1F47B  "; }
-ol.trace { font-size: 13px; padding-left: 20px; }
-.refs { color: #6a5a7a; }
-.drawer, .handoff { border-left: 4px solid var(--orange); }
-.handoff { border-color: var(--bad); }
-.candidate { border-left: 4px solid var(--ok); }
-.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0; }
-fieldset.row { border: 0; padding: 0; margin: 4px 0; }
-fieldset.row legend { float: left; padding: 0 8px 0 0; }
+section, .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+h2, h3 { color: var(--purple); margin: 0 0 8px; line-height: 1.25; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+p { margin: 0 0 8px; }
+
+/* Controls share one height so rows line up. */
+button, input[type=text], select { min-height: var(--control-h); font: inherit; font-size: 15px; }
+button { background: var(--orange); color: var(--ink); border: 0; border-radius: 19px; padding: 0 16px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--orange-hover); }
+button.secondary { background: var(--lilac); }
+button.secondary:hover { background: #d9c4f1; }
+input[type=text], select { padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--purple); }
 :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 6px 0; }
+.row > input[type=text] { flex: 1 1 150px; min-width: 0; }
+.grow { flex: 1 1 200px; }
+.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; font-weight: 600; }
+.field > span { flex: 0 0 76px; }
+.field > input, .field > select { flex: 1 1 220px; min-width: 0; font-weight: 400; }
+fieldset.row { border: 0; padding: 0; min-width: 0; }
+fieldset.row legend { float: left; width: 76px; padding: 0; font-weight: 600; }
+
+/* Status badge: the same pill in the apps and in the editor Test run. */
+.status { display: inline-block; font-size: 16px; font-weight: 700; margin: 0 0 6px; padding: 4px 14px; border-radius: 999px; border: 1px solid currentColor; }
+.status-READY, .status-REVIEWED { color: var(--ok); background: var(--ok-bg); }
+.status-ESCALATED { color: var(--bad); background: var(--bad-bg); }
+.status-WAITING_INPUT { color: var(--warn); background: var(--warn-bg); }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--lilac); color: var(--purple); }
+.tag-KNOWN { background: var(--ok-bg); color: var(--ok); }
+.tag-ABSENT { background: var(--warn-bg); color: var(--warn); }
+
+.versions { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.err { color: var(--bad); font-size: 14px; font-weight: 600; }
+.note { font-size: 14px; color: var(--muted); }
+.refs { color: var(--muted); }
+.ghost-note::before { content: "\1F47B  "; }
+ol.trace { font-size: 14px; padding-left: 22px; margin: 4px 0; }
+ol.trace li { margin-bottom: 2px; }
+
+.drawer, .handoff, .candidate { border-left: 4px solid var(--orange); }
+.handoff { border-left-color: var(--bad); }
+.candidate { border-left-color: var(--ok); }
+.card { margin-top: 10px; }
+
+/* Claim: one block per source account, one cell per date fact. */
+.account { margin-bottom: 12px; }
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.fact-cell { display: grid; gap: 8px; align-content: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-width: 0; }
+.fact-cell.wide { margin-top: 4px; }
+.fact-cell input[type=text] { width: 100%; }
+.fact-cell .row { margin: 0; justify-content: space-between; }
+.cell-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+@media (max-width: 520px) {
+  header { padding: 8px 12px; }
+  main { padding: 10px; gap: 10px; }
+  .field > span, fieldset.row legend { flex-basis: 100%; float: none; width: auto; }
+}

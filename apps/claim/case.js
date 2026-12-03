@@ -1,8 +1,9 @@
 // Claim case mapping. Facts live in the Engine result; every change goes through
 // core/engine (applyEdit via apps/shared). No flow-interpretation logic here.
-import { run, acknowledge, applyEdit } from "../../core/engine/index.js";
+import { acknowledge, applyEdit } from "../../core/engine/index.js";
 import { known, absent, unknown } from "../../core/model/index.js";
 import { submit } from "../shared/resolve-missing-input.js";
+import { startCase as start } from "../shared/start-case.js";
 
 export const PACK = Object.freeze({ packId: "claim-demo", packVersion: "0.1.0" });
 export const ACCOUNTS = Object.freeze(["accountA", "accountB"]);
@@ -17,22 +18,22 @@ export const NOT_A_DECISION = "This page lists what to investigate. It does not 
 export const factIdOf = (field, account) => `${field}@${account}`;
 
 /** @returns {{flow:object, result:object}} */
-export function startCase(flow, facts = {}, inputRevision = 0) {
-  return { flow, result: run(flow, facts, { ...PACK, inputRevision }) };
-}
+export const startCase = (flow, facts, inputRevision) => start(flow, PACK, facts, inputRevision);
 
-export function isIsoDate(text) {
+function isIsoDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const d = new Date(`${text}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
 }
 
+const refsFrom = (evidence) => (evidence.trim() ? [evidence.trim()] : ["entered-by-user"]);
+
 /**
- * Set one account date. mode "absent" records confirmed absence; a blank text is UNKNOWN.
+ * Set one account date. `absent: true` records confirmed absence; blank text is UNKNOWN.
  * @returns {{ok:true, result:object}|{ok:false, error:string}}
  */
 export function setAccountDate(state, field, account, { text = "", absent: isAbsent = false, evidence = "" } = {}) {
-  const refs = evidence.trim() ? [evidence.trim()] : ["entered-by-user"];
+  const refs = refsFrom(evidence);
   const t = text.trim();
   let fact;
   if (isAbsent) fact = absent(refs);
@@ -44,7 +45,7 @@ export function setAccountDate(state, field, account, { text = "", absent: isAbs
 
 export function setRoofPhoto(state, text, evidence = "") {
   const t = text.trim();
-  const refs = evidence.trim() ? [evidence.trim()] : ["entered-by-user"];
+  const refs = refsFrom(evidence);
   const fact = t === "" ? unknown() : known({ kind: "string", value: t }, refs);
   return { ok: true, result: applyEdit(state.flow, state.result, "roofPhoto", fact) };
 }

@@ -10,10 +10,6 @@ export const Status = Object.freeze({
   READY: "READY",
   REVIEWED: "REVIEWED",
 });
-export const STATUS_VALUES = Object.freeze(Object.values(Status));
-
-/** Fact tags. */
-export const FactTag = Object.freeze({ KNOWN: "KNOWN", ABSENT: "ABSENT", UNKNOWN: "UNKNOWN" });
 
 /** Block types. */
 export const BlockType = Object.freeze({
@@ -25,9 +21,6 @@ export const BlockType = Object.freeze({
   Stop_Escalate: "Stop_Escalate",
   Stop_Ready: "Stop_Ready",
 });
-
-/** Lint rule ids. */
-export const RULE_IDS = Object.freeze(["L1", "L2", "L3", "L4", "L5"]);
 
 /**
  * @typedef {string} BlockId
@@ -91,12 +84,8 @@ export const stopRequestInput = (missing = []) => ({ type: "Stop_Request_Input",
 export const stopEscalate = (handoffTarget) => ({ type: "Stop_Escalate", handoffTarget });
 export const stopReady = () => ({ type: "Stop_Ready" });
 
-// Flow / Case / Fixture / Trace / Review / Finding / Result constructors
+// Flow / Trace / Review / Finding / Result constructors
 export const makeFlow = (flowId, flowVersion, start, blocks) => ({ flowId, flowVersion, start, blocks });
-export const makeCase = (facts = {}, inputRevision = 0) => ({ facts, inputRevision });
-export const makeFixture = (name, caseValue, flowId, expectedStatus) => ({
-  name, case: caseValue, flowId, expectedStatus,
-});
 export const makeTraceEntry = (blockId, exit, reason, { ruleId = null, evidenceRefs = [] } = {}) => ({
   blockId, ruleId, exit, reason, evidenceRefs: [...evidenceRefs],
 });
@@ -109,3 +98,9 @@ export const makeFinding = (ruleId, blockId, message, suggestedFix) => ({
 export const makeEngineResult = ({
   packId, packVersion, flowId, flowVersion, inputRevision, facts, status, trace = [], review = null,
 }) => ({ protocol, packId, packVersion, flowId, flowVersion, inputRevision, facts, status, trace, review });
+
+/** Fixtures in number order (F1, F2, ..., F10), not text order. Fixture names start with "F<number>". */
+export const sortFixtures = (fixtures) => {
+  const n = (f) => Number(/^F(\d+)/.exec(f.name)?.[1] ?? Infinity);
+  return [...fixtures].sort((a, b) => n(a) - n(b));
+};

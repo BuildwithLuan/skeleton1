@@ -1,8 +1,9 @@
 // Dinner case mapping. The allergy fact starts UNKNOWN. A candidate is derived only from
 // EngineResult.status and the Stop_Ready entry in the Trace; there is no allergy logic here.
-import { run, applyEdit } from "../../core/engine/index.js";
+import { applyEdit } from "../../core/engine/index.js";
 import { known, absent, unknown } from "../../core/model/index.js";
 import { submit } from "../shared/resolve-missing-input.js";
+import { startCase as start } from "../shared/start-case.js";
 import { pickDish } from "./menu.js";
 
 export const PACK = Object.freeze({ packId: "dinner-demo", packVersion: "0.1.0" });
@@ -11,9 +12,7 @@ export const NOTE = "A suggestion from a small synthetic menu. This app does not
 export const HANDOFF_MESSAGE = "An allergy was declared. A human reviewer needs to take over. No dinner suggestion is shown.";
 
 /** @returns {{flow:object, result:object}} allergies, pantry and preference start UNKNOWN */
-export function startCase(flow, facts = {}, inputRevision = 0) {
-  return { flow, result: run(flow, facts, { ...PACK, inputRevision }) };
-}
+export const startCase = (flow, facts, inputRevision) => start(flow, PACK, facts, inputRevision);
 
 const edit = (state, id, fact) => ({ ...state, result: applyEdit(state.flow, state.result, id, fact) });
 

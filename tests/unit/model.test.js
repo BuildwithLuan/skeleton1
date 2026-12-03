@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { protocol, Status, known, absent, unknown, num, makeEngineResult } from "../../core/model/index.js";
+import { protocol, Status, known, absent, unknown, num, makeEngineResult, sortFixtures } from "../../core/model/index.js";
 
 describe("core/model", () => {
   it("exports protocol and statuses", () => {
@@ -16,5 +16,9 @@ describe("core/model", () => {
     expect(r.protocol).toBe("branch/0.1");
     expect(r.review).toBeNull();
     expect(r.trace).toEqual([]);
+  });
+  it("sortFixtures orders by fixture number, not text", () => {
+    const names = ["F10: c", "F8: a", "F9: b"].map((name) => ({ name }));
+    expect(sortFixtures(names).map((f) => f.name)).toEqual(["F8: a", "F9: b", "F10: c"]);
   });
 });

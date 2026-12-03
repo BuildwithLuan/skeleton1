@@ -9,6 +9,8 @@ import { testRun, formatFactLines, fixturesFor } from "./testrun/index.js";
 import { lintReport } from "./lintpanel/index.js";
 import { createOverlay } from "./connectors/overlay.js";
 import { validateFlow } from "../core/schema/index.js";
+import { sortFixtures } from "../core/model/index.js";
+import { el, statusBadge } from "../apps/shared/dom.js";
 import claimFlow from "../flows/claim.flow.json";
 import dinnerFlow from "../flows/dinner.flow.json";
 import releaseFlow from "../flows/release.flow.json";
@@ -16,12 +18,12 @@ import dispatchFlow from "../flows/dispatch.flow.json";
 import venueFlow from "../flows/venue.flow.json";
 
 const fixtureModules = import.meta.glob("../fixtures/*/*.json", { eager: true, import: "default" });
-const allFixtures = Object.keys(fixtureModules).sort().map((k) => fixtureModules[k]);
+const allFixtures = sortFixtures(Object.values(fixtureModules));
 const samples = { claim: claimFlow, dinner: dinnerFlow, release: releaseFlow, dispatch: dispatchFlow, venue: venueFlow };
 let fixtures = [];
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const errorMsg = (text) => { const m = el("div", "msg err", text); m.setAttribute("role", "alert"); return m; };
 
 registerBlocks();
 const theme = Blockly.Theme.defineTheme("branchHalloween", {
@@ -96,7 +98,7 @@ function refreshLint() {
   const out = $("lint-out");
   out.replaceChildren();
   const { schemaError, findings } = lintReport(currentFlow());
-  if (schemaError) { out.append(el("div", "msg err", `schema: ${schemaError.path}: ${schemaError.message}`)); return; }
+  if (schemaError) { out.append(errorMsg(`schema: ${schemaError.path}: ${schemaError.message}`)); return; }
   if (findings.length === 0) { out.append(el("div", "msg ok", "No findings.")); return; }
   const ul = el("ul", "findings");
   for (const f of findings) {
@@ -120,29 +122,31 @@ function applyHighlight(ids, edges) {
   for (const b of flowBlocks(ws)) if (set.has(idOf(b))) b.getSvgRoot()?.classList.add("trace-hit");
   overlay.setTaken(edges);
 }
-function runTest() {
-  const out = $("run-out");
-  out.replaceChildren();
-  const v = validateFlow(currentFlow());
-  if (!v.ok) { out.append(el("div", "msg err", `cannot run: ${v.error.path}: ${v.error.message}`)); return; }
-  const r = testRun(currentFlow(), $("facts").value);
-  if (!r.ok) { out.append(el("div", "msg err", r.error)); clearHighlight(); return; }
-  applyHighlight(r.highlighted, r.takenEdges);
-  out.append(el("div", "status", `Status: ${r.result.status}`));
-  out.append(el("div", null, `${r.result.protocol} / flow ${r.result.flowId} ${r.result.flowVersion}`));
+function traceList(trace) {
   const ol = el("ol", "trace");
-  for (const t of r.result.trace) {
+  for (const t of trace) {
     const refs = t.evidenceRefs.length ? ` [${t.evidenceRefs.join(", ")}]` : "";
     ol.append(el("li", null, `${t.blockId} (${t.exit}): ${t.reason}${refs}`));
   }
-  out.append(ol);
+  return ol;
+}
+function runTest() {
+  const out = $("run-out");
+  out.replaceChildren();
+  const flow = currentFlow();
+  const v = validateFlow(flow);
+  if (!v.ok) { out.append(errorMsg(`cannot run: ${v.error.path}: ${v.error.message}`)); return; }
+  const r = testRun(flow, $("facts").value);
+  if (!r.ok) { out.append(errorMsg(r.error)); clearHighlight(); return; }
+  applyHighlight(r.highlighted, r.takenEdges);
+  out.append(statusBadge(r.result.status), el("p", "versions", `${r.result.protocol} / flow ${r.result.flowId} ${r.result.flowVersion}`), traceList(r.result.trace));
 }
 $("btn-run").addEventListener("click", runTest);
 const fixtureSel = $("fixture");
-// Only fixtures written for the loaded flow are offered.
+/** Offer only the fixtures written for the loaded flow. */
 function showFixturesFor(flowId) {
   fixtures = fixturesFor(allFixtures, flowId);
-  fixtureSel.replaceChildren(new Option("(typed facts)", ""));
+  fixtureSel.replaceChildren(new Option("Typed facts", ""));
   fixtures.forEach((f, i) => fixtureSel.append(new Option(f.name, String(i))));
 }
 fixtureSel.addEventListener("change", () => {
@@ -194,4 +198,3 @@ ws.addChangeListener((e) => {
 window.addEventListener("resize", () => Blockly.svgResize(ws));
 
 loadFlow(claimFlow);
-$("sample").value = "claim";
