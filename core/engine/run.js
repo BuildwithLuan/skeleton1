@@ -8,6 +8,10 @@
 // packVersion and flowVersion match the current case; a carried matching record
 // on a walk that reaches Stop_Ready yields REVIEWED (the record, not the walk,
 // produces it). Otherwise review is null.
+//
+// The backstop above checks the required Ask_Fact blocks of the whole flow, not only the ones on the walked
+// path. A required fact on a branch that was not visited therefore also withholds READY. This is the safe
+// direction, and for flows that pass L4 it gives the same result as checking only visited blocks.
 import { protocol, Status, makeEngineResult, makeTraceEntry, unknown as unknownFact } from "../model/index.js";
 import { validateFlow } from "../schema/index.js";
 import { parse, evaluate, factIdsOf } from "../expr/index.js";

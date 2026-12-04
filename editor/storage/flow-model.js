@@ -5,10 +5,11 @@
 import { BLOCK_SPECS } from "../blocks/specs.js";
 
 const GAP_X = 70;
-// Approximate rendered block widths (px); column x = sum of previous column widths + gaps; row y = sum of previous row heights + gaps.
+// Approximate rendered block widths (px). Keep in step with the size Blockly renders; recheck after any block rendering change.
+// Column x = sum of previous column widths + gaps; row y = sum of previous row heights + gaps.
 const WIDTH = { Start: 130, Ask_Fact: 360, If: 320, Conflict_Check: 280, Stop_Request_Input: 240, Stop_Escalate: 220, Stop_Ready: 150 };
 const GAP_Y = 30;
-// Approximate rendered block heights (px) so stacked blocks in a column do not overlap.
+// Approximate rendered block heights (px). Same caveat as WIDTH. Used so stacked blocks in a column do not overlap.
 const HEIGHT = { Start: 90, Ask_Fact: 190, If: 290, Conflict_Check: 220, Stop_Request_Input: 80, Stop_Escalate: 80, Stop_Ready: 60 };
 
 const propsOf = (b) => {
