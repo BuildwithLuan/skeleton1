@@ -432,18 +432,18 @@ Each task is sized to be finished and tested on its own. Property tests use fast
   - [ ] 19.6 Gap-finder agent, gapped sample flow, second hook and steering mode (G4)
     - _Requirements: 6.1, 6.2, 6.8, 11.6_
 
-  - [ ] 19.7 L5 detects cycles (G6)
+  - [x] 19.7 L5 detects cycles (G6)
     - Iterative colouring depth-first search; a Finding with ruleId L5 names a block on the cycle
     - _Requirements: 6.13_
 
-  - [ ] 19.8 Fact identifiers are ordinary keys (G7-1)
+  - [x] 19.8 Fact identifiers are ordinary keys (G7-1)
     - Prototype-less fact maps, own-property lookups, no Proxy, prototype-less blocks map in schema validation
     - _Requirements: 1.9_
 
-  - [ ] 19.9 One calendar-date check shared by parser, apps and editor (G7-2)
+  - [x] 19.9 One calendar-date check shared by parser, apps and editor (G7-2)
     - _Requirements: 5.8, 10.6_
 
-  - [ ] 19.10 Path containment check for the dev server media route (G7-3)
+  - [x] 19.10 Path containment check for the dev server media route (G7-3)
     - _Requirements: 7.13_
 
   - [ ] 19.11 Editor and app polish (G8)
