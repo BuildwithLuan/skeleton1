@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import { resolve, join, extname } from "node:path";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { isInsideDir } from "./scripts/path-inside.js";
+import { CSP } from "./scripts/csp.js";
 
 const root = import.meta.dirname;
 const mediaDir = resolve(root, "node_modules/blockly/media");
@@ -29,10 +30,22 @@ function blocklyMedia() {
   };
 }
 
+// Adds a Content-Security-Policy <meta> to every built page. Build only: the dev
+// server needs inline HMR scripts and a WebSocket.
+function cspMeta() {
+  return {
+    name: "branchkit-csp",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace(/<head>/i, `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}">`);
+    },
+  };
+}
+
 // One static entry per page: landing page, editor, claim app, dinner app.
 export default defineConfig({
   base: process.env.BRANCHKIT_BASE ?? "./",
-  plugins: [blocklyMedia()],
+  plugins: [blocklyMedia(), cspMeta()],
   build: {
     rollupOptions: {
       input: {
