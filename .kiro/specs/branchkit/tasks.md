@@ -425,11 +425,11 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - Requirement 2.5 and Property 5 state the Stop_Ready backstop; the design Flow type lists the optional `conditionText` of If blocks
     - _Requirements: 2.5, 2.8, 7.4, 7.7_
 
-  - [ ] 19.5 Text-to-expression session (G3)
+  - [x] 19.5 Text-to-expression session (G3)
     - Plain-words conditions converted to grammar text by Kiro in a recorded session and saved only after approval
     - _Requirements: 7.7, 7.8, 7.9_
 
-  - [ ] 19.6 Gap-finder agent, gapped sample flow, second hook and steering mode (G4)
+  - [x] 19.6 Gap-finder agent, gapped sample flow, second hook and steering mode (G4)
     - _Requirements: 6.1, 6.2, 6.8, 11.6_
 
   - [x] 19.7 L5 detects cycles (G6)
@@ -446,14 +446,14 @@ Each task is sized to be finished and tested on its own. Property tests use fast
   - [x] 19.10 Path containment check for the dev server media route (G7-3)
     - _Requirements: 7.13_
 
-  - [ ] 19.11 Editor and app polish (G8)
+  - [x] 19.11 Editor and app polish (G8)
     - Demo path hint, stable status region, keyboard limits documented
     - _Requirements: 7.13, 11.10_
 
   - [ ] 19.12 Smaller Blockly import and Content-Security-Policy (G9, G10)
     - _Requirements: 7.13_
 
-  - [ ] 19.13 Final documents, figures and evidence (G11, G12)
+  - [x] 19.13 Final documents, figures and evidence (G11, G12)
     - _Requirements: 11.10_
 
 ## Notes
