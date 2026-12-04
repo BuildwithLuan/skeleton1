@@ -90,7 +90,7 @@ Vite builds `editor/`, `apps/claim/`, and `apps/dinner/` as independent static e
 ### 2. Expression_Parser / Expression_Printer (`core/expr`)
 
 - `parse(text: string): Result<Expr, ParseError>` — `ParseError` carries the character position of the first invalid token.
-- `print(expr: Expr): string` — total function over the `Expr` AST; always produces grammar-conforming text.
+- `print(expr: Expr): string` — total function over the `Expr` AST whose number literals are finite; always produces grammar-conforming text. Numbers are written as plain decimal text with no exponent form (the grammar has none): the shortest round-trip digits of `String(n)` are expanded in place, and `-0` prints as `-0`. A non-finite number literal (NaN, Infinity) has no grammar text, so `print` throws `RangeError` for it instead of emitting text that `parse` would reject.
 - `evaluate(expr: Expr, facts: FactMap): Trit` where `Trit = 'true' | 'false' | 'unknown'`.
 - The AST (`Expr`) mirrors the grammar directly: `And`, `Or`, `Not`, `IsState` (KNOWN/ABSENT/UNKNOWN), `Compare` (`==`,`!=`,`<`,`<=`,`>`,`>=`), `Contains`, each carrying a `factId` and, where relevant, a typed `Literal` (`number | string | date | boolean`).
 - Kleene evaluation is implemented as a small truth-table module (`kleeneAnd`, `kleeneOr`, `kleeneNot`) independent of the AST walker, so the And/Or/Not combinators are provably table-driven rather than ad hoc — this is what the Property 12 truth-table test exercises directly.
@@ -284,13 +284,13 @@ For any If Block, the Engine SHALL take the "unknown" exit if and only if the Bl
 
 For all valid Expression syntax trees, parsing the text produced by the Printer SHALL produce a syntax tree equivalent to the original.
 
-**Validates: Requirements 5.17**
+**Validates: Requirements 5.17, 5.19**
 
 ### Property 15: Expression round-trip (text-first)
 
 For all valid Expression texts, printing the parsed tree and parsing the result SHALL produce a syntax tree equivalent to the first parse.
 
-**Validates: Requirements 5.18**
+**Validates: Requirements 5.18, 5.19**
 
 ### Property 16: Invalid expression text is rejected with position
 

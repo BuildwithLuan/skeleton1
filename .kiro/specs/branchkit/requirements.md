@@ -124,6 +124,8 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 16. THE Expression_Printer SHALL format a syntax tree into Expression text that conforms to the Expression_Grammar.
 17. FOR ALL valid Expression syntax trees, parsing the printed text SHALL produce a syntax tree equivalent to the original (round-trip property).
 18. FOR ALL valid Expression texts, printing the parsed tree and parsing the result SHALL produce a syntax tree equivalent to the first parse (round-trip property).
+19. THE Expression_Printer SHALL write every finite number literal in plain decimal form (an optional `-`, digits, and optionally `.` followed by digits) and SHALL NOT use exponent notation, so that the Expression_Parser reads the printed literal back as the same number, including very large integers, very small decimals and negative zero (`-0`).
+20. IF a number literal in a syntax tree is not finite (NaN, Infinity or -Infinity), THEN THE Expression_Printer SHALL throw a RangeError, because the Expression_Grammar has no text for it.
 
 ### Requirement 6: Flow lint rules L1-L5
 
