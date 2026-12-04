@@ -121,7 +121,7 @@ function reviewRow() {
   record.addEventListener("click", () => {
     const r = acknowledgeResult(state, who.value);
     if (r.ok) { state = { ...state, result: r.result }; message = ""; } else message = r.error.message;
-    render();
+    scheduleRender(render);
   });
   row.append(who, record);
   return row;
@@ -142,7 +142,7 @@ function introSection() {
     state = startCase(claimFlow, f.case.facts, f.case.inputRevision);
     drawerFact = null;
     message = "";
-    render();
+    scheduleRender(render);
   }));
   return box;
 }
