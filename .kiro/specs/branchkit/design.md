@@ -328,9 +328,9 @@ For any Flow, Lint SHALL report an L4 Finding for each Required_Fact that some p
 
 ### Property 21: Lint rule L5 — structural well-formedness
 
-For any Flow, Lint SHALL report an L5 Finding if the Flow does not contain exactly one Start Block, for each Block unreachable from Start, and for each path that does not end in a Stop Block; Lint SHALL report no L5 Finding when the Flow has exactly one Start, every Block is reachable, and every path ends in a Stop Block.
+For any Flow, Lint SHALL report an L5 Finding if the Flow does not contain exactly one Start Block, for each Block unreachable from Start, and for each path that does not end in a Stop Block; Lint SHALL report no L5 Finding when the Flow has exactly one Start, every Block is reachable, and every path ends in a Stop Block. Lint SHALL also report an L5 Finding for each cycle of wired Exits, naming a Block on the cycle; a Flow without cycles (including one where two paths merge) gets no cycle Finding. The cycle search is an iterative depth-first search with white, grey and black marks (no recursion, O(blocks + exits)); each back edge yields one Finding, in traversal order from the root and then declaration order for unreachable Blocks.
 
-**Validates: Requirements 6.5, 6.6, 6.7**
+**Validates: Requirements 6.5, 6.6, 6.7, 6.13**
 
 ### Property 22: Lint determinism and exit code correspondence
 

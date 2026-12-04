@@ -145,6 +145,7 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 10. WHEN Lint reports no Finding, THE Lint SHALL exit with exit code zero.
 11. WHEN Lint receives the same Flow more than once, THE Lint SHALL return identical Findings in identical order.
 12. THE Lint SHALL be runnable as `npm run lint:flows` over all Flows in `flows/`.
+13. WHEN Lint receives a Flow whose Blocks contain a cycle (a path of wired Exits that returns to a Block it already passed), THE Lint SHALL report a Finding with ruleId "L5" naming a Block on the cycle and the Blocks that form it. A path that can loop forever does not end in a Stop Block, whether or not another path from the same Block reaches one.
 
 ### Requirement 7: Block_Editor
 
