@@ -29,4 +29,4 @@ BranchKit is a skeleton for building **stop-aware decision flows**. A designer a
 Node 22, plain ES modules, Vite static build, Google Blockly (Apache-2.0). No server. Repository license: MIT.
 
 ## Layout
-`core/`, `editor/`, `apps/claim/`, `apps/dinner/`, `flows/`, `fixtures/`, `tests/`, `.kiro/`, `docs/`.
+`core/`, `editor/`, `apps/claim/`, `apps/dinner/`, `flows/`, `examples/` (intentional-gap sample, not linted by `lint:flows`), `fixtures/`, `tests/`, `.kiro/` (steering, hooks, specs, agents), `docs/`.
