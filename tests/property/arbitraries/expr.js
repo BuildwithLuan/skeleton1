@@ -14,9 +14,11 @@ export const arbitraryFactId = fc
   .map(([h, t]) => h + t.join(""))
   .filter((id) => !KEYWORDS.has(id));
 
-// Number literals: integers and short decimals only. print() uses String(value), which would emit
-// exponent notation for very large or very small doubles. The grammar has no exponent form, so such
-// values are outside the "valid number text" the properties talk about. See also the probe noted in the run report.
+// Number literals: integers and two-decimal numbers of moderate size.
+// KNOWN CORE DEFECT (reported, not fixed in this run): print() emits String(value), so a valid number text
+// such as `x == 1000000000000000000000` or `x == 0.0000001` is printed as `1e+21` / `1e-7`, which parse() rejects
+// ("invalid literal"). Property 14 and 15 tests are therefore not committed yet; see planning/review/g2-bug-report.md.
+// Do not widen or narrow this generator to hide or expose the defect without deciding how core/expr/print.js changes.
 const arbNumber = fc.oneof(
   fc.integer({ min: -100000, max: 100000 }),
   fc.tuple(fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: 1, max: 99 })).map(([i, f]) => Number(`${i}.${String(f).padStart(2, "0")}`)),
