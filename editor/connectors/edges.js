@@ -2,7 +2,10 @@
 // and which of those edges a Test_Run actually took.
 import { BLOCK_SPECS, EXIT_KIND } from "../blocks/specs.js";
 
-/** @returns {{from:string, exit:string, kind:string, to:string}[]} wired exits of a Flow, in declaration order */
+/**
+ * Flow-level edge list (reads Flow JSON). overlay.js draws from live Blockly blocks and block
+ * positions instead, so it cannot share this function; this one pins the exit/colour model in tests.
+ * @returns {{from:string, exit:string, kind:string, to:string}[]} wired exits of a Flow, in declaration order */
 export function edgesOf(flow) {
   const out = [];
   for (const [from, b] of Object.entries(flow.blocks ?? {})) {
