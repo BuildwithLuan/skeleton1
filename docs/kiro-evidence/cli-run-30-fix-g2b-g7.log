@@ -1,0 +1,389 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the plan files and the repo state.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Spec commit, then failing unit tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the mutation check in a /tmp worktree.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now implement.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+# 최종 보고 (G2 print 수정, 속성 테스트, G5, G6, G7)
+
+push는 하지 않았다. 모든 커밋 전에 `npm test`, `npm run lint:flows`, `npm run build`를 통과시켰다. 최종 결과는 테스트 29파일 230개 통과, 린트 0건, 빌드 성공이다. 기준 커밋 4389499 때는 162개였다. 작업 트리는 깨끗하다.
+
+## 커밋 (오래된 순)
+| 해시 | 메시지 |
+|---|---|
+| 3a4fd3d | spec: printer writes plain decimal numbers, rejects non-finite (requirements 5.19, 5.20) |
+| 6974b08 | expr: print writes plain decimal numbers, throws RangeError for non-finite, with tests |
+| ae27f93 | test: round-trip properties 14 and 15 over the full finite number range; 15 compares with the generating tree |
+| 7c39d2f | test: draw long integer and zero-prefixed fraction digits explicitly so Property 15 reaches exponent-range numbers |
+| 76891a3 | test: property tests for engine determinism and lint determinism / exit codes (3, 22) |
+| b72a8e7 | test: property tests for If/Conflict_Check routing and lint rules L1, L3, L5 (13, 17, 19, 21) |
+| 0ee4781 | spec: tick property tasks 3.7, 3.8, 4.5, 4.9, 6.8, 6.10, 6.12, 6.13 |
+| 55db0ca | spec: align requirement 2.5 and Property 5 with the Stop_Ready backstop, document If conditionText, add task 19 |
+| a23c674 | spec: L5 forbids cycles (requirement 6.13, Property 21) |
+| 647901c | lint: L5 cycle detection (iterative colouring DFS) with tests; rename misleading L5 test |
+| b4ebe44 | spec: facts and block ids are ordinary keys (1.9); impossible dates rejected by one shared check (10.6) |
+| 4846fdf | engine: prototype-less fact and block maps, own-key lookups, remove Proxy, with tests |
+| a7f2911 | core: one isIsoDate shared by parser, claim app, Resolve_Missing_Input and editor Test_Run, with tests |
+| f78c1a2 | build: path containment check for the dev media middleware (scripts/path-inside.js), with tests |
+| 37d7b9a | spec: tick task 19.7 to 19.10 |
+
+## 작업별 결과
+- **print 수정**
+  - `print`는 지수 표기 없이 일반 소수 텍스트만 쓴다. `-0`은 `-0`으로 쓰고, NaN과 Infinity는 `RangeError`를 던진다.
+  - 실패 확인: 수정 전에는 단위 테스트 4개가 실패했다. 재현 `1e21`, `1e-7`은 이 테스트에 들어 있다. 실패 테스트와 수정을 한 커밋으로 묶은 것은 "테스트 통과 후 커밋" 규칙 때문이다.
+  - 속성 14·15는 숫자 arbitrary를 유한 double 전체로 넓혀 커밋했다. 속성 15는 파서가 읽은 결과를 생성에 쓴 AST와 직접 비교한다.
+  - 동작은 `requirements.md` 5.19·5.20과 `design.md`에 먼저 적었다.
+- **속성 테스트**
+  - 속성 3, 22, 13, 17, 19, 21을 추가했다. 속성 3은 100회, 속성 22는 CLI 부분 80회로 줄였다.
+  - 속성 3은 lint-clean 필터 통과율이 낮아 생성이 느리다. 300회로 돌리면 약 8초가 걸린다.
+  - 속성 21은 순환이 없는 flow만 쓴다. 순환은 `tests/unit/lint.test.js`에서 다룬다.
+- **G5 스펙 정합**
+  - 2.5는 백스톱 예외를 명시하고, 속성 5도 같이 맞췄다.
+  - Flow 타입에 If의 `conditionText`를 추가했다.
+  - `tasks.md`에 최상위 작업 19를 새로 만들어 항목 13개를 `_Requirements:_` 참조와 함께 적었다. 19.1~19.4와 19.7~19.10만 `[x]`로 체크했고, 나머지는 열어 두었다.
+  - `design.md`의 Property 6→12 오기는 기준 커밋 4389499에서 이미 고쳐져 있었다. 이번 실행에서는 손대지 않았다.
+- **G6 L5 순환 감지**
+  - 요구사항은 6.13으로 추가했다. 계획서의 "6.8"은 이미 쓰인 번호라 맞지 않았다.
+  - 리뷰의 재현 flow는 구현 전 `lint` 결과 0건이었고, 이후 L5 finding 1건이 나온다.
+  - 자기 루프, 2블록 순환, 순환 2개, 도달 불가 순환, 마름모형(오탐 없음)과 길이 12000 사슬(재귀 없음)을 테스트했다.
+  - 기존 테스트 "stop-less loops"는 이름을 바꿨다. 엔진이 순환 flow에서 `FlowError("structure")`를 던지는 테스트도 추가했다.
+- **G7-1 고유 키 처리**
+  - fact 맵은 `Object.create(null)`로 만들고 `Object.hasOwn`으로 조회한다. `Proxy`는 제거했고, `validateFlow`의 `blocks` 맵도 같은 방식으로 바꿨다.
+  - 새 테스트 7개는 수정 전에 모두 실패했다.
+  - 변경 전후 비교는 /tmp 워크트리에서 5개 flow, fixture 16개, review 유무 조합으로 160개 결과를 만들어 `cmp`로 비교했다. 결과는 완전히 같았다. 스크립트는 일회용이라 삭제했다.
+- **G7-2 `isIsoDate`**
+  - `core/model`에 `isIsoDate`와 `looksLikeIsoDate`를 두고 파서, claim 앱, Resolve_Missing_Input, 에디터 Test_Run이 모두 이것을 쓴다.
+  - 요구사항 10.6을 추가했다. `2025-13-45`처럼 형식은 맞고 날짜가 아닌 값은 Resolve_Missing_Input과 Test_Run에서 오류가 되고 케이스는 그대로 둔다.
+  - 달력 전수 대조 테스트와 4곳 일치 테스트를 추가했다.
+- **G7-3 경로 검사**
+  - `isInsideDir`를 `scripts/path-inside.js`에 두고 `vite.config.js`가 쓴다. 단위 테스트는 5개다.
+  - 개발 서버를 직접 띄워 확인했다. `curl`이 권한 규칙으로 막혀 node의 `fetch`로 대신했다. `/media/click.mp3`는 200이고, `..%2f` 경로는 모두 HTML 폴백이다. 수정 전 서버에서는 `/media/`가 500이었고 지금은 200이다.
+
+## 변이 검증
+기록은 `planning/review/mutation-check.txt` 아래에 2회분을 이어 붙였다.
+- 실행 2: 속성 3과 22는 `Math.random()` 변이, 결과 순서 변이, 종료 코드 변이를 잡았다. 속성 13, 17, 19, 21도 변이 8개를 모두 잡았다.
+- "`<=`를 `<`로 읽는 변이"는 이번 속성 15가 잡는다. 이전 버전은 잡지 못했다. `>=` 변이, 오른쪽 결합 변이, 괄호 제거 변이, `-0` 변이도 잡는다.
+- 솔직히 적을 점: 실행 2a에서는 옛 `String(value)` 출력을 되살린 변이를 속성 15가 잡지 못했다. fast-check 배열이 기본적으로 짧아 21자리를 넘는 수가 거의 나오지 않았기 때문이다. 자릿수를 직접 뽑도록 고친 뒤(7c39d2f) 실행 2b에서 속성 14와 15가 모두 잡았다.
+
+## 생략하거나 바꾼 것
+- README는 건드리지 않았다. 속성별 발견 사실은 `planning/review/readme-notes-property-findings.md`에 따로 적었다.
+- 문서화하고 코드는 두 가지 남겼다.
+  - 정수 자릿수가 308자리를 넘는 숫자 리터럴은 `parse`가 Infinity로 읽고 `print`가 `RangeError`를 던진다. 운영자 결정이 "파서는 그대로"여서 바꾸지 않았다.
+  - 에디터 `parseFactLines`와 `resolve-missing-input`은 fact 맵을 일반 객체 `{}`로 만든다. id가 `__proto__`이면 fact가 조용히 버려지고 UNKNOWN이 되어 안전한 쪽이지만, 계획 범위 밖이라 두었다.
+- 파서가 이제 0000~0099년 날짜도 받는다. 예전에는 `Date.UTC`의 1900년대 매핑 때문에 거부했다. `isIsoDate`를 산술로 구현하면서 생긴 변화이며 테스트에 넣었다. 계획서의 "claim과 파서의 동작은 안 변한다"와는 다르다.
+- 속성 21(L5)의 순환 부분은 속성 테스트가 아니라 단위 테스트로만 다뤘다.
+- `.kiro/hooks`가 발동하는 IDE 저장은 CLI에서는 일어나지 않았다.

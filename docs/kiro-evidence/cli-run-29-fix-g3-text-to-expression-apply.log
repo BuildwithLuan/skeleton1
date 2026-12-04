@@ -1,0 +1,75 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+## g3 보고
+
+**커밋:** `7594ff4` — `flows: add conditionText to nine If blocks (approved text-to-expression items) and test`
+
+**한 일**
+- 승인된 #1~#9의 평문(괄호 메모 제외)을 해당 If 블록 9개에 `conditionText`로 추가했다. venue 3개, release 3개, claim·dinner·dispatch 각 1개다.
+- `expression`과 `flowVersion`은 바꾸지 않았다. 변경된 것은 flows/*.json 5개와 새 테스트 파일 하나다. fixtures는 건드리지 않았다.
+- #4는 기존 `openCriticalIssues > 0`을 유지했고 Kiro의 `>= 1` 초안은 채택하지 않았다. 이 결정은 노트에 기록했다.
+- #9는 fact id `parcelWeightKg`와 기존 `parcelWeightKg is KNOWN`을 유지했다.
+- #6은 `rollbackPlan is KNOWN` 그대로다.
+- #10과 #11은 어떤 flow에도 쓰지 않았고, 되묻기가 올바른 결과였다고 기록했다.
+- 새 테스트 `tests/unit/condition-text.test.js`는 다음을 검사한다.
+  - 모든 If 식이 파싱된다.
+  - `conditionText`가 있으면 비어 있지 않은 문자열이다.
+  - `conditionText`를 가진 If 블록이 9개다.
+  - 에디터 왕복(flowToWorkspace → workspaceToFlow)이 5개 샘플 모두에서 `conditionText`를 보존한다.
+
+**검증**
+- `npm test`는 19개 파일, 178개 테스트가 통과했다. `npm run lint:flows`는 종료 코드 0이고, `npm run build`도 통과했다.
+- 데이터 변경을 되돌린 상태(`git stash`)에서는 "9개 존재" 테스트가 실패했다(1 failed, 15 passed). 테스트가 변경을 실제로 잡아낸다는 뜻이다.
+- fixtures가 바뀌지 않았고 fixtures 테스트도 통과했다.
+- 브라우저에서 5개 샘플을 모두 로드하고 "plain words" 칸에 9개 문장이 보이는 것을 확인했다. 콘솔 에러는 0건이다. 긴 문장은 Blockly가 50자 근처에서 `…`로 줄여 표시한다.
+
+**건너뛴 것과 이유**
+- 기존 `check.cjs`의 `plainWordsFields` 검사는 "plain words" 라벨 개수만 세서 문장이 보이는지 알 수 없다. 공유 하네스는 수정하지 않았다. 대신 별도 스크립트 `g3/plainwords-check.cjs`(포트 4301)를 썼다.
+- README, evidence, spec, tasks 파일은 건드리지 않았다. 해당 내용은 `../../planning/review/notes-g3.md`에 한국어로 적었다. 평문 작성자와 승인자는 운영자 Claude(빌더 위임)이고, Kiro는 flows를 보지 않고 초안을 썼다. 9개 중 7개는 기존 식과 같았고, 차이 2개(#4, #9)는 기존 식 유지로 해결했으며, 모호한 2개(#10, #11)는 되묻기로 답했다.
+- push와 merge는 하지 않았다.
+
+**원본 출력 위치** (모두 `../../planning/review/g3/`): `plainwords-report.json`, `plainwords-run.log`, `plainwords-*.png`(스크린샷 5장).

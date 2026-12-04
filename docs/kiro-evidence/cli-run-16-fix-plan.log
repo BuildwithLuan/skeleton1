@@ -1,0 +1,56 @@
+I'll start by reading the final review, since the plan has to cover its findings.
+[tool] Reading kiro-final-review.md:1, listing review
+[tool] status: Completed
+Next I'll check the repository facts the plan depends on. These are read-only checks.
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026/src/branchkit" && git status --short | head; git log --oneline | head -5; ls -a .kiro .kiro/*; cat .kiro/hooks/*.hook; head -12 .kiro/ste...
+[tool] status: Completed
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026/src/branchkit" && grep -n "^### Property" .kiro/specs/branchkit/design.md; grep -n "^- \[" .kiro/specs/branchkit/tasks.md | cut -c1-120; ...
+[tool] status: Completed
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026/src/branchkit" && sed -n 1,10p .kiro/specs/branchkit/tasks.md; sed -n 39,80p .kiro/specs/branchkit/tasks.md | cut -c1-140; cat ~/.kiro/ag...
+[tool] status: Completed
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026" && cat planning/review/kiro-fix-plan.log; kiro-cli agent --help | head -20; kiro-cli chat --help | grep -i -E "agent|trust|interactive|r...
+[tool] status: Completed
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026/src/branchkit" && head -12 docs/kiro-evidence/sessions/20261203-1007-cli-review-01.md | cut -c1-220; sed -n 1,40p core/lint/cli.js; grep ...
+[tool] status: Completed
+[tool] Running: cd "~/projects/hackerton/Kiroween 2026/src/branchkit" && sed -n 38p docs/kiro-evidence/README.md | cut -c1-900; grep -c . ../../planning/review/kiro-docs-run15.log; grep -n "ID...
+[tool] status: Completed
+[tool] Creating kiro-fix-plan.md
+[tool] status: Completed
+I wrote the fix plan, in Korean, to `planning/review/kiro-fix-plan.md`. It is plan only. I didn't edit, create, commit or push anything inside the repository. Nothing was run to check the plan itself, so every number in it is an estimate.
+
+**What the plan covers**
+- Every finding in sections A-1 to A-9 and B-2 to B-4 has a plan, including the items marked "보류" and the three "하지 말 것" items.
+- Each group has the exact files and functions to change, the tests to add, and the proof (failing-then-passing test, or a mutation check in a separate `/tmp` git worktree).
+- Each group also has its risks and how to contain them.
+- The plan has 13 groups (G0–G12), a table mapping every review ID to a group, and three push checkpoints.
+- Spec changes go through `.kiro/specs` first (requirements, then design, then tasks), before the code they describe.
+
+**Recommendations to NOT do**
+- **Lint algorithm rewrite (A-2.1):** I recommend skipping it. The 3.4 s case needs 1500 facts and 3000 blocks. The safer alternative is one README sentence with a re-measured number. The plan still gives a golden-test-first procedure if you want it.
+- **Blockly import (A-6):** Do it only if a measurement shows at least 30 kB gzip saved. The review's "100 kB or more" was an estimate, not a measurement.
+- **ESLint (A-8):** Skip it. It adds dependencies and churn, and the review found no code-quality problem.
+- **`blocks.md` as `fileMatch`:** Don't convert it. The README says CLI runs received the three steering files, so a docs-only run could lose the state contract. The plan adds new `manual` and `fileMatch` steering files instead.
+
+**Browser checks**
+- The Playwright harness lives outside the repo, so the repo gets no new dependency.
+- First I record a baseline from `389f2c9`. After each group I compare console errors, failed requests, external requests, CSP violations and screenshots against it.
+- Pages checked: landing, editor (every sample and fixture), claim, dinner, and a 375px mobile width.
+- The CSP step runs in two stages. First a Report-Only header from a local test server, then the enforced `<meta>` tag injected only at build time, so `npm run dev:*` is unaffected.
+
+**Video**
+- The video's "150 tests" becomes stale as soon as tests are added or removed. These changes would also be visible on screen:
+  - `conditionText` appears in the "plain words" field of If blocks.
+  - The editor sample dropdown goes from 5 to 6 entries.
+  - The editor gets a one-line hint and the landing page gets footer links.
+- My suggestion is to add one README sentence saying the video was recorded at `389f2c9` with 150 tests. Re-recording takes about an hour and is your call.
+
+**Time**
+- The sum is **21.7 h** sequentially, which is the entire 22 h left.
+- Running the non-interactive Kiro runs in parallel git worktrees and dropping the lint rewrite brings it to about 19.5 h. That finishes near 04:30 KST on Dec 5.
+- Code freeze is 03:00 KST, and the last push is 04:30 KST.
+- The plan lists a drop order if time runs short, and the items not to drop: the text-to-expression session, the gap-finder run, the property tests and the README numbers.
+
+**Assumptions to confirm when running**
+- The exact `fileMatch` front-matter field name and the CLI agent config fields need checking against the docs and `kiro-cli agent validate`.
+- A second hook only counts as evidence if it actually fires in the Kiro IDE.
+- The session-transcript exporter used for the existing `sessions/*.md` files must exist on your machine. If it doesn't, only the raw CLI logs go in as evidence.

@@ -1,0 +1,83 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Fails first as expected. Add the plugin.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+## g10 (CSP) 보고
+
+**커밋 (1개)**
+- `660aae8` build: CSP meta tag injected at build time (connect-src 'none')
+- 변경 파일:
+  - `scripts/csp.js`: 정책 문자열 상수 `CSP`.
+  - `vite.config.js`: `cspMeta` 플러그인 추가. `apply: "build"`이고 `<head>` 첫 자식으로 `<meta>`를 넣습니다. `vite.config.js`에는 이 플러그인과 import 한 줄만 더했고, dev 미디어 미들웨어는 건드리지 않았습니다.
+  - `tests/unit/csp.test.js`: 5개 테스트.
+- 정책은 계획안 그대로입니다. 완화한 지시어가 없어서 대안 B는 쓰지 않았습니다. `form-action 'none'`은 4개 HTML에 `<form>`이 없는 것을 확인하고 넣었습니다. 인라인 `<script>`도 없습니다.
+
+**검증**
+- **테스트 우선**: 플러그인이 없는 상태에서 `csp.test.js`가 2개 실패하는 것을 확인한 뒤 플러그인을 넣어 5개를 통과시켰습니다.
+- **전체 확인**: `npm test`는 19개 파일 167개 통과, `lint:flows` 종료코드 0, `npm run build` 성공입니다.
+- **Report-Only 단계**:
+  - 하네스를 복사해 `/tmp/check-csp.cjs`로 두고, `CSP_REPORT_ONLY` 환경변수가 있으면 헤더를 붙이게 했습니다. 원본 하네스는 수정하지 않았고, 이 복사본은 저장소 밖에 있습니다.
+  - 플러그인 적용 전 빌드에 세 가지로 돌렸습니다. 루트 `./` 빌드, `/skeleton1/` 아래 `./` 빌드, `BRANCHKIT_BASE=/skeleton1/` 빌드입니다.
+  - 세 경우 모두 위반, 콘솔 error, 외부 요청이 0이었고 `pass: true`였습니다.
+  - 대조군으로 일부러 엄격한 정책(`style-src 'self'; img-src 'none'`)을 넣으니 에디터에서 35건을 잡았습니다. 위반 0이 측정 실패 때문이 아니라는 확인입니다.
+- **meta 강제 단계**: 헤더 없이 meta만으로 같은 세 경우를 돌렸고, 모두 `pass: true`(위반 0, 콘솔 error 0)였습니다.
+  - 베이스라인(`389f2c9`)의 `report.json`과 비교하면 `landing`만 다른데, 차이는 서버 포트번호뿐이었습니다. 나머지 페이지의 `notes`(샘플 5개, 픽스처 실행, 드래그, 내보내기·가져오기·저장·복원)는 같았습니다.
+  - 스크린샷 PNG는 `cmp`로 베이스라인과 바이트 단위로 같았습니다.
+- 원본 출력은 `planning/review/g10/`에 있습니다. `ro-*`는 Report-Only, `meta-*`는 meta 강제, `ro-negative-control`은 대조군입니다. 통합 노트는 `planning/review/notes-g10.md`에 썼습니다.
+
+**하지 않은 것**
+- 포트 4305를 쓰지 않았습니다. 하네스가 임의 포트(0)로 서버를 띄웁니다. 충돌은 없었습니다.
+- 실배포(P3 푸시 후) 점검은 하지 않았습니다. 푸시가 금지되어 있습니다.
+- Chromium만 확인했습니다. Firefox와 Safari는 확인하지 않았으니 README에도 그렇게 써야 합니다.
+- 계획의 2번째 커밋(README 문서)은 통합자 몫이라 하지 않았습니다.

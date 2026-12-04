@@ -1,0 +1,27 @@
+[agent] Upgraded ~/projects/hackerton/Kiroween 2026/.wt/g4/.kiro/agents/gap-finder.json to the V3 format; the original is saved as ~/projects/hackerton/Kiroween 2026/.wt/g4/.kiro/agents/gap-finder.json.bak
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+승인된 두 hunk를 `/tmp/gap-fixed/venue-fixed.flow.json` 사본에만 적용했습니다. 린트 결과는 0건이고, 모든 사실이 UNKNOWN일 때 엔진 상태는 `WAITING_INPUT`입니다.
+
+- **적용한 변경:** `checkOversize.exits.unknown`을 `null`에서 `requestCounts`로, `checkKey.exits.unknown`을 `ready`에서 `requestKey`로 바꿨습니다. `examples/gaps/venue-gaps.flow.json`과 diff를 떠서 이 두 줄만 다름을 확인했습니다. 원본은 수정하지 않았습니다.
+- **린트:** `node core/lint/cli.js /tmp/gap-fixed/venue-fixed.flow.json`을 실행했습니다. `findingCount` 0, `schemaFailures` 0, 종료 코드 0입니다.
+- **엔진:** `run()`에 사실 `{}`(전부 UNKNOWN)를 넣어 실행했습니다. `checkOversize`가 unknown 출구로 나가 `requestCounts`(Stop_Request_Input)에서 멈췄고, 사유는 `waiting for input: expectedGuests, tablesRequested`입니다. 후보와 READY는 나오지 않았습니다. 이 실행은 `checkOversize`의 수정된 출구만 검증합니다. `checkKey`의 unknown 출구는 이 입력으로는 도달하지 않아 따로 돌리지 않았습니다.
+- **저장 위치:** 원본 출력은 `../../planning/review/g4/run2/`의 `lint-fixed.txt`, `engine-all-unknown.json`, `venue-fixed.flow.json`에 있습니다.
+- **저장소 상태:** 커밋과 저장소 변경은 없습니다. `git status`에 `.kiro/agents/gap-finder.json` 수정과 `gap-finder.json.bak` 추가가 보이지만, 이번 작업 전부터 있던 변경이라 건드리지 않았습니다.
+- **생략:** README와 spec 메모(`notes-g4.md`)는 이번 지시에 없어서 쓰지 않았습니다.

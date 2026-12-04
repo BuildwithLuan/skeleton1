@@ -1,0 +1,81 @@
+[tool] status: Failed
+The shell call was rejected because of the loop syntax. I'll run the lint once per flow and read the files again.
+[tool] Running: node core/lint/cli.js flows/claim.flow.json
+[tool] Running: node core/lint/cli.js flows/dinner.flow.json
+[tool] Running: node core/lint/cli.js flows/dispatch.flow.json
+[tool] Running: node core/lint/cli.js flows/release.flow.json
+[tool] Running: node core/lint/cli.js flows/venue.flow.json
+[tool] Reading claim.flow.json:1, dinner.flow.json:1, dispatch.flow.json:1, release.flow.json:1, venue.flow.json:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Searching for 'ABSENT' in core
+[tool] status: Completed
+[tool] Searching for 'Conflict_Check' in run.js
+[tool] status: Completed
+[tool] Reading run.js:161-190
+[tool] status: Completed
+[tool] Searching for 'function conflictOutcome' in run.js
+[tool] status: Completed
+[tool] Reading run.js:45-64
+[tool] status: Completed
+Nothing was applied. All five flows have zero lint findings and no schema failures, and each lint run exited with code 0. I checked reachability, cycles, escalation order and the `unknown` exits by reading the JSON. I read `conflictOutcome` and the `Stop_Ready` backstop in `core/engine/run.js` to confirm how the engine treats ABSENT values.
+
+## flows/claim.flow.json
+### Lint
+none
+### Gaps
+1. extra | askInspA, askInspB, askRepA, askRepB | Four optional facts are declared but no expression or Conflict_Check uses them. This is intended, since Req 8.6 says differing inspection and reporting dates must not escalate. | CONFIRMED
+No gaps found beyond lint.
+- Every `unknown` exit goes to a Stop_Request_Input block.
+- `checkLoss` runs before `checkRoof`, so ESCALATED takes precedence.
+- ABSENT in a Conflict_Check source takes the `unknown` exit, because the engine requires every compared value to be KNOWN.
+### Proposed diff
+none
+
+## flows/dinner.flow.json
+### Lint
+none
+### Gaps
+1. extra | askPreference | `preference` is declared but never used in an expression. It is optional and only feeds Candidate selection in the app, so it isn't a gap in the flow. | CONFIRMED
+No gaps found beyond lint.
+- `checkDeclared` escalates on `allergies is KNOWN` before `checkNone` and `checkPantry`.
+- The only path to `ready` goes through `allergies is ABSENT` and `pantry is KNOWN`. It does not pass through any `unknown` exit.
+### Proposed diff
+none
+
+## flows/dispatch.flow.json
+### Lint
+none
+### Gaps
+1. extra | askNote | `giftNote` is declared as optional and never used. This is intended. | CONFIRMED
+No gaps found beyond lint.
+- `checkPostcode` runs before `checkWeight`, so a conflict escalates even when the weight is unknown.
+- An UNKNOWN or ABSENT source takes the `unknown` exit to `requestPostcode`.
+### Proposed diff
+none
+
+## flows/release.flow.json
+### Lint
+none
+### Gaps
+No gaps found beyond lint.
+- `openCriticalIssues > 0` is guarded by `checkIssuesKnown`.
+- A freeze notice that is KNOWN escalates before `checkRollback`.
+- The only path to `ready` goes through `openCriticalIssues is KNOWN`, `freezeNotice is ABSENT` and `rollbackPlan is KNOWN`.
+### Proposed diff
+none
+
+## flows/venue.flow.json
+### Lint
+none
+### Gaps
+No gaps found beyond lint.
+- `expectedGuests > 120 or tablesRequested > 30` follows Kleene logic, so true or unknown escalates and false or unknown waits.
+- `checkCountsKnown` guards the `no` exit of that check.
+- `keyHolder` has `absentAllowed: false`, and an ABSENT key holder escalates. This is deliberate according to the README.
+### Proposed diff
+none

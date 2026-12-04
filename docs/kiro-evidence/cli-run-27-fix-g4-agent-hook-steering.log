@@ -1,0 +1,170 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now steering files, hook, product.md.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+G4 완료 보고. 커밋 4개, push·merge 없음.
+
+**커밋**
+- `039d081` kiro: gap-finder custom agent (read-only, lint and parser only)
+- `4ee9de9` examples: venue sample with intentional gaps, editor sample entry, tests
+- `fa06879` kiro: second hook (tests on UI save)
+- `2556165` kiro: manual and fileMatch steering (expression authoring, UI conventions)
+
+계획의 5번째 커밋(evidence)은 통합자 몫이라 만들지 않았다.
+
+**확인한 것**
+- **검증:** `npm test` 168개 통과, `lint:flows` 0건, `build` 통과. 이 순서로 한 번 돌린 뒤 4개를 연달아 커밋했다. 커밋마다 따로 돌리지는 않았다.
+- **gap-finder 에이전트:**
+  - `kiro-cli agent validate`는 통과(exit 0)했다.
+  - 도구는 read, grep, glob, shell뿐이고 write는 없다. shell은 `node core/lint/cli.js`, `npm run lint:flows`, `node -e`만 허용한다. 제어 문자와 파일 쓰기·네트워크 키워드는 deny로 막았다.
+  - `node -e`는 정규식 deny로만 제한되어 있어 완전한 샌드박스는 아니다.
+- **실행 1:** 입력은 `examples/gaps/venue-gaps.flow.json`이다.
+  - 린트 결과 L1(`checkOversize`)과 L2(`checkKey`)를 그대로 보고했다.
+  - `is KNOWN`과 `is ABSENT` 항은 unknown이 될 수 없어서 L2 경로가 런타임에는 닿지 않는다는 관찰도 덧붙였다.
+  - 제안 diff는 L1은 unknown을 `requestCounts`로, L2는 unknown을 `requestKey`로 잇는 것이다.
+- **실행 3:** 실제 flow 5개는 린트 0건이고 추가 틈은 없었다.
+  - 선언만 되고 쓰이지 않는 선택 fact(claim 4개, dinner `preference`, dispatch `giftNote`)는 의도된 것으로 기록했다.
+  - 첫 시도는 shell 루프가 deny되어 실패했고, 에이전트가 flow별로 다시 실행했다. 이 과정이 로그에 그대로 남아 있다.
+- **샘플과 테스트:** 샘플은 `venue.flow.json`을 복사해 두 가지만 바꿨다. `checkOversize`의 unknown 출구를 null로, `checkKey`의 unknown 출구를 `ready`로 했다. `tests/unit/gap-sample.test.js` 6개가 다음을 고정한다.
+  - 스키마 통과, 린트가 정확히 L1·L2만 내는지, venue와의 차이가 그 두 출구뿐인지, 에디터 왕복.
+  - 출구가 끊긴 상태에서는 Test run이 거부되는지.
+  - L2만 남기면 엔진 백스톱이 UNKNOWN 사실을 WAITING_INPUT으로 바꾸는지.
+- **브라우저(포트 4302):** 샘플 6개가 모두 뜨고 콘솔 에러는 0건이다. gaps 샘플은 린트 패널에 L1과 L2를 표시한다. unknown 사실로 Run하면 "exit is not wired" 오류가 나고 READY는 나오지 않는다. 알려진 사실로 Run하면 READY가 나온다. 린트와 Run이 다른 것을 본다는 점이라 의도된 동작이다. 로그와 스크린샷은 `planning/review/g4/`에 있다. 하니스는 repo 밖의 `/tmp/g4check.cjs`로 별도 작성했고, 임시 파일이라 정리 대상이다.
+- **스티어링:** 필드 이름은 kiro.dev/docs/steering에서 확인했다(`inclusion: manual`, `inclusion: fileMatch`와 `fileMatchPattern`, 배열 가능). 코드에서 실제로 확인된 규칙만 `ui-conventions.md`에 적었다.
+- **스티어링 로드 증거:**
+  - 기본 비대화형 엔진은 새 파일 둘 다 로드하지 않았다.
+  - `--agent-engine v3`에서는 `editor/main.js`를 읽은 뒤 `ui-conventions`가 로드됐고, manual인 `expression-authoring`은 로드되지 않았다.
+  - `/context show` 비대화형 출력은 "Context breakdown - 5% used"뿐이라 쓸모가 없었다. 원본 출력은 `g4/context-show.log`에 있다.
+- **product.md:** Layout 절에 `examples/`와 agents를 반영했다.
+
+**주의**
+- V3 엔진으로 채팅을 돌렸을 때 CLI가 `gap-finder.json`을 V3 형식으로 자동 덮어쓰고 `.bak`를 만들었다. 새 형식은 `node core/lint/cli.js` 허용 항목이 빠지고 shell 전체 allow가 생겨 의도와 달라서, `.bak`로 원본을 복구하고 `.bak`는 삭제했다. 커밋된 파일은 실행 1·3에 쓴 원본이다. 통합자가 V3로 채팅을 돌리면 다시 덮어써질 수 있다.
+- 생성한 로그를 grep했을 때 비밀값은 없다. 홈 경로 한 줄은 CLI의 "Upgraded" 메시지에 들어 있다.
+
+**건너뛴 것**
+- 실행 2(수정 적용)는 운영자 승인 전이라 하지 않았다. 제안 diff만 `g4/run2-proposed-diff-NOT-APPLIED.md`에 저장했다.
+- 훅 2는 파일만 추가했다. IDE 저장이 없었으므로 발동 기록이 없고, `hook-run-02.md`는 만들지 않았다.
+- 선택 사항인 `testing.md`는 만들지 않았다.
+- README, 스펙, 타임라인은 건드리지 않았다. 해당 문구는 `planning/review/notes-g4.md`에 정리했다.
+
+원본 출력은 모두 `planning/review/g4/`에 있다.

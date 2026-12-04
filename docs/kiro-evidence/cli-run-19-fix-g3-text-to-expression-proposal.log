@@ -1,0 +1,61 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+parse returns a result wrapper, probably.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+**G3 보고 (제안 전용): 커밋 없음, 저장소 변경 없음**
+
+- **산출물**: `../../planning/review/g3/proposal.md`, `draft-parse.txt`, `compare.txt`. 저장소 안에는 아무것도 쓰지 않았다. 임시 스크립트는 `/tmp`에서 지웠다. `git status`는 깨끗했다.
+- **검증 방법**
+  - 먼저 flows를 열지 않고 `blocks.md`와 README만 보고 초안을 썼다. 다만 README에 `expectedGuests`, `tablesRequested`, `keyHolder`, `openCriticalIssues`가 나와 있어서 그 이름은 그대로 썼다. 나머지 fact 이름은 추측이다.
+  - 초안은 `node`로 `core/expr`의 `parse()`와 `print()`에 넣어 확인했다. `parse()`는 `{ok, expr}` 형태로 반환하고, 초안 9개와 후보 1개(#11) 모두 `ok: true`였다.
+  - 초안을 다 쓴 뒤에 flows/*.json을 열었다. 초안과 기존 `expression`을 둘 다 `parse()`해서 AST 문자열이 같은지 비교했다.
+- **결과**
+  - 초안 9개 중 7개가 기존 If 블록과 AST가 같다.
+    - venue: `checkOversize`, `checkCountsKnown`, `checkKeyAbsent`
+    - release: `checkFreezeAbsent`, `checkRollback`
+    - claim: `checkRoof`
+    - dinner: `checkNone`
+  - **#4**: 내 초안은 `>= 1`이고 기존은 `openCriticalIssues > 0`(`checkIssues`)이다. 정수 fact에서는 뜻이 같지만 AST는 다르다.
+  - **#9**: 내가 `parcelWeight`로 추측했는데 실제 fact id는 `parcelWeightKg`(`checkWeight`)다. 차이는 이름뿐이다.
+  - **#10**(임계값 없음)과 **#11**(ABSENT인지 UNKNOWN인지 불명)은 식을 만들지 않고 되묻는 질문만 적었다. #11은 후보 두 가지만 보였고 고르지 않았다.
+  - #6에도 질문을 남겼다. `is KNOWN`(기록이 있다)인지 `== true`(값이 참이다)인지 묻는다.
+  - 승인 요청 목록을 proposal.md 끝에 넣었다.
+- **하지 않은 것**
+  - 승인 전이라 `conditionText`나 `expression`을 쓰지 않았다.
+  - README와 spec은 건드리지 않았다. 제안 전용이라 `notes-g3.md`도 쓰지 않았다.
+  - `npm test`, `lint`, `build`는 돌리지 않았다. 변경이 없어서다.
+  - 브라우저 확인(4301 포트)도 하지 않았다. UI 변경이 없어서다.

@@ -1,0 +1,135 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now G8-2 trial: unify to scheduleRender and test.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Gate passes. Now G8-5 (not equivalent: overlay reads Blockly blocks, edgesOf reads flow JSON) → comment only.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+g8 작업을 끝냈습니다. 커밋은 `fix/g8` 브랜치에만 했고 푸시와 머지는 하지 않았습니다.
+
+**커밋**
+- `18fca54` editor: demo-path hint; landing: repository and evidence links
+- `b4d6353` apps: stable aria-live status region; style: --ok darkened to 4.5:1 contrast
+- `90ffe4d` style: sr-only and demo-hint rules
+- `89d5189` claim: scheduleRender for review and sample callbacks; document edgesOf scope
+
+대비 수정(`--ok`)을 별도 커밋으로 나누려다 git 명령이 실패해서 `b4d6353`에 합쳐졌습니다. 이 커밋에서 `sr-only`와 `demo-hint` CSS도 빠져 있어, 바로 다음 커밋 `90ffe4d`로 따로 넣었습니다.
+
+**항목별 결과**
+- **G8-1:** 에디터 헤더 아래에 "Pick a sample, pick a fixture, press Run. Follow the dotted unknown exits: they stop before Ready."를 넣었습니다. 랜딩 푸터에는 저장소 링크와 증거 링크를 GitHub 절대 URL로 넣었습니다. `tests/unit/landing.test.js`가 이 문구와 링크를 문자열로 검사합니다. 이 편집은 IDE에서 한 것이 아니라서 훅 2 발동 증거로는 쓸 수 없습니다.
+- **G8-2:** 통과해서 통일했습니다. claim의 `render()` 직접 호출 2곳을 `scheduleRender(render)`로 바꿨습니다. `npm test`, 하네스, 검토 기록 클릭 확인이 모두 통과했습니다.
+- **G8-3:** `claim`과 `dinner`의 `#app` 밖에 고정 `#live`(`aria-live="polite"`)를 두었습니다. `mount()`가 상태 문구를 복사하고, 같은 문구면 갱신하지 않습니다. 기존 `role=status` 요소는 `aria-live="off"`로 바꿨습니다. `render.test.js`에 테스트를 추가했습니다.
+- **G8-4:** `--ok`를 `#2f7d4f`에서 `#29714a`로 바꿨습니다. 다른 색은 건드리지 않았습니다. 기준선에서는 에디터 3건, claim 7건, dinner 1건이 4.36:1로 위반이었는데 수정 후 4개 페이지가 모두 0건입니다.
+- **G8-5:** 통합하지 않고 `edgesOf`에 범위 주석만 달았습니다. 오버레이는 Blockly 블록과 좌표에서 그리고 `edgesOf`는 Flow JSON에서 계산해서 같은 계산이 아닙니다. 삭제하면 jsdom에서 검증할 방법이 없어져 두었습니다.
+
+**검증**
+- 커밋 전마다 `npm test`(19개 파일, 166개 통과), `npm run lint:flows`, `npm run build`를 돌렸습니다.
+- 하네스 결과는 `planning/review/g8/before`와 `after1`, `after2`에 있습니다. 수정 후에는 pass이고, 콘솔 에러·pageerror·외부 요청이 0건입니다. 375px에서 가로 넘침도 없습니다.
+- `live-region-check.json`: 두 앱에서 `#live`가 렌더 전후로 같은 노드이고, 샘플을 바꿀 때 텍스트가 바뀌며, 접근성 스냅샷에 나타납니다.
+- `review-click-check.json`: `scheduleRender` 적용 후에도 검토 기록 클릭이 REVIEWED로 반영됩니다.
+- 전체 샘플 6개의 에디터 연결선 `d` 속성 비교는 G8-5를 건너뛰어서 하지 않았습니다.
+
+**건너뛴 것**
+- 스크린 리더 낭독은 이 머신에서 확인할 수 없습니다. README에는 "live 영역을 추가했다"까지만 쓰면 됩니다.
+- G8-4의 README 키보드 한계 한 줄은 제 범위가 아니라서 쓰지 않았습니다. 문구는 `planning/review/notes-g8.md`에 적어 두었습니다.

@@ -1,0 +1,42 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+**G9 보고: 측정 게이트 미달로 중단했습니다. 커밋은 없고 저장소 변경도 없습니다.**
+
+- **측정:** `editor/main.js`, `editor/storage/workspace.js`, `editor/blocks/definitions.js`의 `import * as Blockly from "blockly"`를 `blockly/core`로 바꿨습니다. `main.js`에는 `blockly/msg/en`과 `Blockly.setLocale(En)`을 추가하고 `npm run build`를 돌렸습니다.
+
+  | | 원본 | gzip |
+  |---|---|---|
+  | 변경 전 | 702.61 kB | 186.02 kB |
+  | 변경 후 | 644.96 kB | 174.86 kB |
+  | 절감 | 57.65 kB | 11.16 kB |
+
+  gzip 절감이 게이트 기준 30 kB에 못 미칩니다.
+- **정리:** 변경한 import는 `git checkout editor`로 되돌렸고, `dist`도 원래 import로 다시 빌드했습니다. `git status`는 깨끗합니다.
+- **표준 블록 확인:** editor 소스에서 `math_*`, `logic_*` 같은 표준 블록 타입 사용은 찾지 못했습니다. 게이트가 먼저 걸려서 이 결과로 진행하지는 않았습니다.
+- **브라우저 하네스는 실행하지 않았습니다.** 변경을 적용하지 않아 비교할 대상이 없었습니다. `npm test`와 `npm run lint:flows`도 코드가 바뀌지 않아 따로 돌리지 않았고, 빌드만 두 번 통과했습니다.
+- **계획 지침 반영:** `chunkSizeWarningLimit`는 올리지 않았고, 결과를 README에 쓰지 않습니다.
+- **저장 위치:** `../../planning/review/g9/measurement.txt`에 측정값을, `../../planning/review/notes-g9.md`에 통합 담당자용 메모를 남겼습니다.

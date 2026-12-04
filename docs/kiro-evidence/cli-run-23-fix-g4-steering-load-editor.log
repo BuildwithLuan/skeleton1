@@ -1,0 +1,5 @@
+blocks.md
+product.md
+safety.md
+
+Neither ui-conventions nor expression-authoring is present in my context. Only those three steering files were loaded.

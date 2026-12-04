@@ -1,0 +1,43 @@
+[tool] Reading venue-gaps.flow.json:1
+[tool] Running: node core/lint/cli.js examples/gaps/venue-gaps.flow.json
+[tool] status: Completed
+[tool] status: Completed
+## examples/gaps/venue-gaps.flow.json
+### Lint
+L1 checkOversize If block "checkOversize" has an unwired "unknown" exit.
+L2 checkKey The "unknown" exit of "checkKey" can reach Stop: Ready ("ready").
+
+### Gaps
+1. L1 | checkOversize | The `unknown` exit is `null`. `expectedGuests > 120 or tablesRequested > 30` is unknown when one count is UNKNOWN and the other term is not true, for example guests 100 and tables UNKNOWN. That case has nowhere to go. | CONFIRMED
+2. L2 | checkKey | The `unknown` exit goes to `ready`. The expression `keyHolder is KNOWN` is never unknown under the grammar, so the exit cannot be taken at runtime. The wiring still breaks the rule that no `unknown` exit may reach Stop: Ready, and a later edit to the expression could make it live. | CONFIRMED
+3. extra | checkKeyAbsent | The `unknown` exit goes to `requestKey`. It is safe, but `keyHolder is ABSENT` is never unknown, so the exit cannot be taken. An UNKNOWN keyHolder reaches `requestKey` through `no`, then `checkKey`, then `no`. No change is needed. | CONFIRMED
+4. extra | checkCountsKnown | The `unknown` exit goes to `requestCounts`. This is safe and cannot be taken, for the same reason as gap 3. No change is needed. | CONFIRMED
+
+Other checks found nothing:
+- L3: all three facts (`expectedGuests`, `tablesRequested`, `keyHolder`) are declared and used.
+- L4: `expectedGuests` and `tablesRequested` are checked at `checkCountsKnown`, and `keyHolder` at `checkKey`, before `ready`.
+- L5: there is one Start, every block is reachable, and every path ends in a Stop. Once gap 1 is closed, no `null` exit remains.
+- There are no cycles.
+- Escalation (`escalateOversize`, `escalateKey`) is checked before `ready`.
+
+### Proposed diff
+```diff
+--- a/examples/gaps/venue-gaps.flow.json
++++ b/examples/gaps/venue-gaps.flow.json
+@@ checkOversize
+       "exits": {
+         "yes": "escalateOversize",
+         "no": "checkCountsKnown",
+-        "unknown": null
++        "unknown": "requestCounts"
+       }
+@@ checkKey
+       "exits": {
+         "yes": "ready",
+         "no": "requestKey",
+-        "unknown": "ready"
++        "unknown": "requestKey"
+       }
+```
+
+Nothing was applied. I only read the file and ran the lint.

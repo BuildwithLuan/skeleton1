@@ -1,0 +1,22 @@
+[agent] Upgraded ~/projects/hackerton/Kiroween 2026/.wt/g4/.kiro/agents/gap-finder.json to the V3 format; the original is saved as ~/projects/hackerton/Kiroween 2026/.wt/g4/.kiro/agents/gap-finder.json.bak
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+Four steering files are in my context. The file's first three lines are a comment and the Blockly import (`// Editor entry…`, `// No network and no model calls…`, `import * as Blockly from "blockly";`).
+
+| File | Inclusion mode | In context? |
+|---|---|---|
+| `blocks.md` | always | Yes, from session start |
+| `product.md` | always | Yes, from session start |
+| `safety.md` | always | Yes, from session start |
+| `ui-conventions.md` | fileMatch (`apps/**`, `editor/**`) | Yes, it loaded after I read `editor/main.js` |
+
+`expression-authoring.md` has `inclusion: manual`, so it is not loaded. I would have to pull it in explicitly.
+
+So yes, `ui-conventions` is present. It was absent at the start and loaded when I read a file matching `editor/**`.
