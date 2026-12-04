@@ -14,15 +14,15 @@ export const arbitraryFactId = fc
   .map(([h, t]) => h + t.join(""))
   .filter((id) => !KEYWORDS.has(id));
 
-// Number literals: integers and two-decimal numbers of moderate size.
-// KNOWN CORE DEFECT (reported, not fixed in this run): print() emits String(value), so a valid number text
-// such as `x == 1000000000000000000000` or `x == 0.0000001` is printed as `1e+21` / `1e-7`, which parse() rejects
-// ("invalid literal"). Property 14 and 15 tests are therefore not committed yet; see planning/review/g2-bug-report.md.
-// Do not widen or narrow this generator to hide or expose the defect without deciding how core/expr/print.js changes.
+// Number literals cover the full finite double range: any finite double (including -0, subnormals and
+// values beyond 1e21), plus integers and short decimals. print() writes plain decimal text for all of them
+// (requirements 5.19, 5.20); non-finite numbers have no grammar text and are excluded on purpose.
 const arbNumber = fc.oneof(
+  fc.double({ noNaN: true, noDefaultInfinity: true }),
   fc.integer({ min: -100000, max: 100000 }),
   fc.tuple(fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: 1, max: 99 })).map(([i, f]) => Number(`${i}.${String(f).padStart(2, "0")}`)),
-).map((n) => (Object.is(n, -0) ? 0 : n)).map(num);
+  fc.constantFrom(-0, 1e21, 1e-7, 5e-324, Number.MAX_VALUE, -Number.MAX_VALUE, Number.MIN_VALUE),
+).map(num);
 
 // Strings include the characters the printer must escape (double quote, backslash) and control characters.
 const arbString = fc
@@ -54,40 +54,62 @@ export const arbitraryExpr = fc.letrec((tie) => ({
 })).e;
 
 // ---- grammar-conforming text, written independently of print() so text-first tests are not circular.
+// Each generator yields { text, tree }: the tree is what the text must parse to, built alongside the text
+// from the grammar (and/or chain left-nested, `not` binds to one unary), not by calling parse().
 const mustWs = fc.constantFrom(" ", "  ", "\t", "\n");
 const optWs = fc.constantFrom("", "", " ");
+const digits = (min, max) => fc.array(fc.constantFrom(..."0123456789"), { minLength: min, maxLength: max }).map((d) => d.join(""));
 
-const literalText = (l) => {
-  switch (l.kind) {
-    case "string": return `"${l.value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-    default: return String(l.value); // number, date, boolean
-  }
-};
+// Plain decimal number text as the grammar spells it: -?\d+(\.\d+)?, with long integer parts, long
+// fractions and leading zeros so values on both sides of the exponent-notation thresholds occur.
+const arbNumberText = fc
+  .tuple(fc.constantFrom("", "-"), digits(1, 30), fc.option(digits(1, 30), { nil: undefined }))
+  .map(([sign, int, frac]) => {
+    const text = `${sign}${int}${frac === undefined ? "" : "." + frac}`;
+    return { text, lit: num(Number(text)) };
+  });
+
+const ESCAPES = { '"': '\\"', "\\": "\\\\", "\n": "\\n", "\t": "\\t" };
+const arbStringText = fc
+  .array(fc.oneof(fc.constantFrom('"', "\\", "\n", "\t", " "), fc.char()), { maxLength: 8 })
+  .map((cs) => {
+    const raw = cs.join("");
+    return { text: `"${[...raw].map((c) => ESCAPES[c] ?? c).join("")}"`, lit: str(raw) };
+  });
+const arbDateText = arbDate.map((l) => ({ text: l.value, lit: l }));
+const arbBoolText = fc.boolean().map((b) => ({ text: String(b), lit: bool(b) }));
+const arbLiteralText = fc.oneof(arbNumberText, arbStringText, arbDateText, arbBoolText);
 
 const arbTermText = fc
   .tuple(arbitraryFactId, mustWs, fc.oneof(
-    fc.tuple(fc.constantFrom(...IS_STATES)).map(([s]) => ({ kind: "is", s })),
-    fc.tuple(fc.constantFrom(...COMPARE_OPS), arbitraryLiteral).map(([op, l]) => ({ kind: "cmp", op, l })),
-    fc.tuple(arbitraryLiteral).map(([l]) => ({ kind: "has", l })),
+    fc.constantFrom(...IS_STATES).map((s) => ({ kind: "is", s })),
+    fc.tuple(fc.constantFrom(...COMPARE_OPS), arbLiteralText).map(([op, l]) => ({ kind: "cmp", op, l })),
+    arbLiteralText.map((l) => ({ kind: "has", l })),
   ))
   .map(([id, w, t]) => {
-    if (t.kind === "is") return `${id}${w}is${w}${t.s}`;
-    if (t.kind === "cmp") return `${id}${w}${t.op}${w}${literalText(t.l)}`;
-    return `${id}${w}contains${w}${literalText(t.l)}`;
+    if (t.kind === "is") return { text: `${id}${w}is${w}${t.s}`, tree: isState(id, t.s) };
+    if (t.kind === "cmp") return { text: `${id}${w}${t.op}${w}${t.l.text}`, tree: compare(id, t.op, t.l.lit) };
+    return { text: `${id}${w}contains${w}${t.l.text}`, tree: contains(id, t.l.lit) };
   });
 
-/** Arbitrary valid Expression text: chains, redundant parentheses, "not" stacks, varied whitespace. */
-export const arbitraryExprText = fc.letrec((tie) => ({
+/** Arbitrary { text, tree }: valid Expression text and the syntax tree the grammar assigns to it. */
+export const arbitraryExprTextWithTree = fc.letrec((tie) => ({
   expr: fc
     .tuple(tie("unary"), fc.array(fc.tuple(mustWs, fc.constantFrom("and", "or"), mustWs, tie("unary")), { maxLength: 3 }))
-    .map(([first, rest]) => first + rest.map(([a, op, b, u]) => `${a}${op}${b}${u}`).join("")),
+    .map(([first, rest]) => ({
+      text: first.text + rest.map(([a, op, b, u]) => `${a}${op}${b}${u.text}`).join(""),
+      tree: rest.reduce((left, [, op, , u]) => (op === "and" ? and(left, u.tree) : or(left, u.tree)), first.tree),
+    })),
   unary: fc.oneof(
     { depthSize: "small", maxDepth: 3 },
     arbTermText,
-    fc.tuple(mustWs, tie("unary")).map(([w, u]) => `not${w}${u}`),
-    fc.tuple(optWs, tie("expr"), optWs).map(([a, e, b]) => `(${a}${e}${b})`),
+    fc.tuple(mustWs, tie("unary")).map(([w, u]) => ({ text: `not${w}${u.text}`, tree: not(u.tree) })),
+    fc.tuple(optWs, tie("expr"), optWs).map(([a, e, b]) => ({ text: `(${a}${e.text}${b})`, tree: e.tree })),
   ),
-})).expr.map((t) => t.trim());
+})).expr.map(({ text, tree }) => ({ text: text.trim(), tree }));
+
+/** Arbitrary valid Expression text: chains, redundant parentheses, "not" stacks, varied whitespace. */
+export const arbitraryExprText = arbitraryExprTextWithTree.map(({ text }) => text);
 
 // ---- grammar-breaking mutator. Each mutation returns { text, position } where position is the
 // 0-based index of the first invalid token in the mutated text, known by construction.
