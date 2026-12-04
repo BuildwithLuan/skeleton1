@@ -65,11 +65,11 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 11: UNKNOWN facts make comparison/contains terms unknown, never state-check terms**
     - **Validates: Requirements 5.9, 5.10**
 
-  - [ ]* 3.7 Write property test for tree-first round-trip
+  - [x]* 3.7 Write property test for tree-first round-trip
     - **Property 14: Expression round-trip (tree-first)**
     - **Validates: Requirements 5.17**
 
-  - [ ]* 3.8 Write property test for text-first round-trip
+  - [x]* 3.8 Write property test for text-first round-trip
     - **Property 15: Expression round-trip (text-first)**
     - **Validates: Requirements 5.18**
 
@@ -103,7 +103,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 1: Result shape and fact tagging**
     - **Validates: Requirements 1.1, 1.2, 1.3**
 
-  - [ ]* 4.5 Write property test for determinism
+  - [x]* 4.5 Write property test for determinism
     - **Property 3: Determinism**
     - **Validates: Requirements 1.6**
 
@@ -120,7 +120,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 6: Trace completeness**
     - **Validates: Requirements 2.7**
 
-  - [ ]* 4.9 Write property test for If and Conflict_Check routing
+  - [x]* 4.9 Write property test for If and Conflict_Check routing
     - **Property 13: If and Conflict_Check exit routing**
     - **Validates: Requirements 5.12, 5.13, 5.14**
 
@@ -172,7 +172,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - `arbitraryFlowWithGap` mutator that unwires one exit, removes a required-fact check, or detaches a block, in `tests/property/arbitraries/`
     - _Requirements: 6.1, 6.2, 6.4, 6.5, 6.6, 6.7_
 
-  - [ ]* 6.8 Write property test for L1
+  - [x]* 6.8 Write property test for L1
     - **Property 17: Lint rule L1 - unwired exits**
     - **Validates: Requirements 6.1**
 
@@ -180,7 +180,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 18: Lint rule L2 - leaking unknown paths**
     - **Validates: Requirements 6.2**
 
-  - [ ]* 6.10 Write property test for L3
+  - [x]* 6.10 Write property test for L3
     - **Property 19: Lint rule L3 - undeclared facts**
     - **Validates: Requirements 6.3**
 
@@ -188,11 +188,11 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 20: Lint rule L4 - unchecked required facts before Stop_Ready**
     - **Validates: Requirements 6.4**
 
-  - [ ]* 6.12 Write property test for L5
+  - [x]* 6.12 Write property test for L5
     - **Property 21: Lint rule L5 - structural well-formedness**
     - **Validates: Requirements 6.5, 6.6, 6.7**
 
-  - [ ]* 6.13 Write property test for lint determinism and exit code
+  - [x]* 6.13 Write property test for lint determinism and exit code
     - **Property 22: Lint determinism and exit code correspondence**
     - **Validates: Requirements 6.9, 6.10, 6.11**
 
