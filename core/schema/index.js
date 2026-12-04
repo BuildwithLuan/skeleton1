@@ -147,7 +147,7 @@ export function validateFlow(json, { parseExpression = parseExpressionText } = {
   if (!isNonEmptyStr(json.flowVersion)) return fail("flowVersion", "flowVersion must be a non-empty string");
   if (!isNonEmptyStr(json.start)) return fail("start", "start must be a block id string");
   if (!isObj(json.blocks)) return fail("blocks", "blocks must be an object");
-  const blocks = {};
+  const blocks = Object.create(null); // no prototype: a block id such as `__proto__` is an ordinary key
   for (const id of Object.keys(json.blocks)) {
     const res = validateBlock(json.blocks[id], `blocks.${id}`, parseExpression);
     if (res.ok === false) return res;

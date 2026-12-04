@@ -11,6 +11,10 @@
 //    string literal only; any other kind combination is "false".
 import { kleeneAnd, kleeneOr, kleeneNot, toTrit, U } from "./kleene.js";
 
+// A fact is read only when it is an own key of the map, so identifiers such as `constructor` or `__proto__`
+// are ordinary names and a plain object may be passed as the fact map (Requirement 1.9).
+const factOf = (facts, id) => (facts != null && Object.hasOwn(facts, id) ? facts[id] : undefined);
+
 const NO_VALUE_RESULT = (op) => toTrit(op === "!=");
 
 function compareValues(op, a, b) {
@@ -32,11 +36,11 @@ export function evaluate(expr, facts) {
     case "Or": return kleeneOr(evaluate(expr.left, facts), evaluate(expr.right, facts));
     case "Not": return kleeneNot(evaluate(expr.operand, facts));
     case "IsState": {
-      const tag = facts?.[expr.factId]?.tag ?? "UNKNOWN";
+      const tag = factOf(facts, expr.factId)?.tag ?? "UNKNOWN";
       return toTrit(tag === expr.state);
     }
     case "Compare": {
-      const fact = facts?.[expr.factId];
+      const fact = factOf(facts, expr.factId);
       if (!fact || fact.tag === "UNKNOWN") return U;
       if (fact.tag === "ABSENT") return NO_VALUE_RESULT(expr.op);
       const { kind, value } = fact.value;
@@ -46,7 +50,7 @@ export function evaluate(expr, facts) {
       return toTrit(compareValues(expr.op, value, expr.literal.value));
     }
     case "Contains": {
-      const fact = facts?.[expr.factId];
+      const fact = factOf(facts, expr.factId);
       if (!fact || fact.tag === "UNKNOWN") return U;
       if (fact.tag === "ABSENT") return "false";
       const { kind, value } = fact.value;

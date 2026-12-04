@@ -43,7 +43,7 @@ function normalizeFact(f) {
 
 const refsOf = (facts, ids) => {
   const out = [];
-  for (const id of ids) for (const r of facts[id]?.evidenceRefs ?? []) if (!out.includes(r)) out.push(r);
+  for (const id of ids) for (const r of (Object.hasOwn(facts, id) ? facts[id].evidenceRefs : undefined) ?? []) if (!out.includes(r)) out.push(r);
   return out;
 };
 
@@ -61,13 +61,16 @@ function conflictOutcome(block, facts) {
     : { exit: "conflict", keys, reason: `${block.factId}: source values differ` };
 }
 
-/** Normalised facts: every raw fact cleaned, every Ask_Fact and Conflict_Check source key present (UNKNOWN by default). */
+/**
+ * Normalised facts: every raw fact cleaned, every Ask_Fact and Conflict_Check source key present (UNKNOWN by default).
+ * The map has no prototype, so `__proto__`, `constructor` and the like are ordinary keys (Requirement 1.9).
+ */
 function prepareFacts(flow, rawFacts) {
-  const facts = {};
+  const facts = Object.create(null);
   for (const id of Object.keys(rawFacts ?? {})) facts[id] = normalizeFact(rawFacts[id]);
   for (const b of Object.values(flow.blocks)) {
-    if (b.type === "Ask_Fact" && !facts[b.id]) facts[b.id] = unknownFact();
-    if (b.type === "Conflict_Check") for (const s of b.sources) { const k = conflictKey(b.factId, s); if (!facts[k]) facts[k] = unknownFact(); }
+    if (b.type === "Ask_Fact" && !Object.hasOwn(facts, b.id)) facts[b.id] = unknownFact();
+    if (b.type === "Conflict_Check") for (const s of b.sources) { const k = conflictKey(b.factId, s); if (!Object.hasOwn(facts, k)) facts[k] = unknownFact(); }
   }
   return facts;
 }
@@ -81,12 +84,12 @@ function unresolvedRequiredFacts(flow, facts) {
 }
 
 /** Evaluate an If block: the exit to take, the reason text and the facts read. */
-function ifOutcome(block, blockId, lookup) {
+function ifOutcome(block, blockId, facts) {
   let t = "unknown", ids = [], reason = "empty expression";
   if (block.expression.trim() !== "") {
     const p = parse(block.expression);
     if (!p.ok) throw new FlowError("schema", `blocks.${blockId}.expression`, p.error.message);
-    t = evaluate(p.expr, lookup);
+    t = evaluate(p.expr, facts);
     ids = factIdsOf(p.expr);
     reason = `${block.expression} -> ${t}`;
   }
@@ -114,8 +117,7 @@ export function run(flowJson, rawFacts, context) {
   const { packId, packVersion, inputRevision } = context;
 
   const facts = prepareFacts(flow, rawFacts);
-  const factOf = (id) => facts[id] ?? unknownFact();
-  const lookup = new Proxy(facts, { get: (t, k) => (typeof k === "string" ? factOf(k) : t[k]) });
+  const factOf = (id) => (Object.hasOwn(facts, id) ? facts[id] : unknownFact());
 
   const trace = [];
   const visited = new Set();
@@ -156,7 +158,7 @@ export function run(flowJson, rawFacts, context) {
         break;
       }
       case "If": {
-        const o = ifOutcome(block, cur, lookup);
+        const o = ifOutcome(block, cur, facts);
         next(o.exit, o.reason, refsOf(facts, o.ids), block.exits[o.exit]);
         break;
       }
