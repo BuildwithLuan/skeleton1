@@ -13,7 +13,7 @@ Built with Kiro: spec, steering, CLI task runs, an agent hook and a review pass.
 - Claim triage app: https://buildwithluan.github.io/skeleton1/apps/claim/
 - Dinner app: https://buildwithluan.github.io/skeleton1/apps/dinner/
 
-The demo video was recorded at commit `389f2c9` with 150 tests. The repository has changed since: the editor now shows the plain-words text on nine If blocks, has a sixth sample and a one-line demo hint, and the test count is higher.
+The demo video matches the repository at commit 7de2f00 in its spoken numbers (263 tests) and in the closing scene (gap-finder agent, 13 property tests). Its screen recordings of the editor and apps were made earlier, at commit 389f2c9, so they do not yet show the plain-words text on nine If blocks, the sixth sample or the one-line demo hint.
 
 ## What Kiro fixed
 
