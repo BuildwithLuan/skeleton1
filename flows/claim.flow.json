@@ -95,6 +95,7 @@
     "checkRoof": {
       "type": "If",
       "expression": "roofPhoto is KNOWN",
+      "conditionText": "A roof photo has been provided.",
       "exits": {
         "yes": "ready",
         "no": "requestRoof",

@@ -42,6 +42,7 @@
     "checkIssues": {
       "type": "If",
       "expression": "openCriticalIssues > 0",
+      "conditionText": "There is at least one open critical issue.",
       "exits": {
         "yes": "escalateIssues",
         "no": "checkIssuesKnown",
@@ -69,6 +70,7 @@
     "checkFreezeAbsent": {
       "type": "If",
       "expression": "freezeNotice is ABSENT",
+      "conditionText": "The freeze notice is confirmed not to exist.",
       "exits": {
         "yes": "checkRollback",
         "no": "requestFreeze",
@@ -78,6 +80,7 @@
     "checkRollback": {
       "type": "If",
       "expression": "rollbackPlan is KNOWN",
+      "conditionText": "We have a rollback plan on record.",
       "exits": {
         "yes": "ready",
         "no": "requestRollback",

@@ -51,6 +51,7 @@
     "checkNone": {
       "type": "If",
       "expression": "allergies is ABSENT",
+      "conditionText": "The guest has confirmed they have no allergies.",
       "exits": {
         "yes": "checkPantry",
         "no": "requestAllergies",

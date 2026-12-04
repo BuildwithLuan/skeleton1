@@ -42,6 +42,7 @@
     "checkOversize": {
       "type": "If",
       "expression": "expectedGuests > 120 or tablesRequested > 30",
+      "conditionText": "More than 120 guests are expected, or more than 30 tables are requested.",
       "exits": {
         "yes": "escalateOversize",
         "no": "checkCountsKnown",
@@ -51,6 +52,7 @@
     "checkCountsKnown": {
       "type": "If",
       "expression": "expectedGuests is KNOWN and tablesRequested is KNOWN",
+      "conditionText": "We know both the expected guest count and the number of tables requested.",
       "exits": {
         "yes": "checkKeyAbsent",
         "no": "requestCounts",
@@ -60,6 +62,7 @@
     "checkKeyAbsent": {
       "type": "If",
       "expression": "keyHolder is ABSENT",
+      "conditionText": "Nobody is recorded as the key holder.",
       "exits": {
         "yes": "escalateKey",
         "no": "checkKey",
