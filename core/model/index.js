@@ -59,6 +59,21 @@ export const BlockType = Object.freeze({
 export const num = (value) => ({ kind: "number", value });
 export const str = (value) => ({ kind: "string", value });
 export const date = (value) => ({ kind: "date", value });
+
+/** True when the text has the shape YYYY-MM-DD, whether or not it is a real date. */
+export const looksLikeIsoDate = (text) => typeof text === "string" && /^\d{4}-\d{2}-\d{2}$/.test(text);
+
+/**
+ * The one calendar-date check (Requirement 10.6): `YYYY-MM-DD`, month 1-12, day within the month, Gregorian leap
+ * years. Plain arithmetic, no Date object (Date.UTC maps years 0-99 to 1900-1999). Years 0000 to 9999 are accepted.
+ */
+export function isIsoDate(text) {
+  if (!looksLikeIsoDate(text)) return false;
+  const y = Number(text.slice(0, 4)), mo = Number(text.slice(5, 7)), d = Number(text.slice(8, 10));
+  if (mo < 1 || mo > 12 || d < 1) return false;
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  return d <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+}
 export const bool = (value) => ({ kind: "boolean", value });
 
 // Fact constructors

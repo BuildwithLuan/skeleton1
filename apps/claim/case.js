@@ -1,7 +1,7 @@
 // Claim case mapping. Facts live in the Engine result; every change goes through
 // core/engine (applyEdit via apps/shared). No flow-interpretation logic here.
 import { acknowledge, applyEdit } from "../../core/engine/index.js";
-import { known, absent, unknown } from "../../core/model/index.js";
+import { known, absent, unknown, isIsoDate } from "../../core/model/index.js";
 import { submit } from "../shared/resolve-missing-input.js";
 import { startCase as start } from "../shared/start-case.js";
 
@@ -19,12 +19,6 @@ export const factIdOf = (field, account) => `${field}@${account}`;
 
 /** @returns {{flow:object, result:object}} */
 export const startCase = (flow, facts, inputRevision) => start(flow, PACK, facts, inputRevision);
-
-function isIsoDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
-  const d = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
-}
 
 const refsFrom = (evidence) => (evidence.trim() ? [evidence.trim()] : ["entered-by-user"]);
 

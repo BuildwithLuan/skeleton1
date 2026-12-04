@@ -1,9 +1,7 @@
 // Resolve_Missing_Input: shared by both apps. Reads what the Engine says is
 // missing and sends an answer back through core/engine.applyEdit.
 import { applyEdit } from "../../core/engine/index.js";
-import { known } from "../../core/model/index.js";
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+import { known, isIsoDate, looksLikeIsoDate } from "../../core/model/index.js";
 
 /** Missing fact ids named on the Stop_Request_Input trace entry (empty if none reached). */
 export function listOutstanding(result, flow) {
@@ -16,7 +14,7 @@ export function listOutstanding(result, flow) {
 }
 
 /** Typed literal from entered text: ISO date or string. */
-const literalFromText = (text) => (DATE.test(text) ? { kind: "date", value: text } : { kind: "string", value: text });
+const literalFromText = (text) => (isIsoDate(text) ? { kind: "date", value: text } : { kind: "string", value: text });
 
 /**
  * Reject empty or whitespace-only answers (case unchanged), else applyEdit.
@@ -26,5 +24,9 @@ export function submit(flow, result, factId, answer, evidenceRefs = ["entered-by
   if (typeof answer !== "string" || answer.trim() === "") {
     return { ok: false, error: "An answer is required. Nothing was changed." };
   }
-  return { ok: true, result: applyEdit(flow, result, factId, known(literalFromText(answer.trim()), evidenceRefs)) };
+  const text = answer.trim();
+  if (looksLikeIsoDate(text) && !isIsoDate(text)) {
+    return { ok: false, error: `"${text}" is not a calendar date. Use YYYY-MM-DD with a real month and day. Nothing was changed.` };
+  }
+  return { ok: true, result: applyEdit(flow, result, factId, known(literalFromText(text), evidenceRefs)) };
 }

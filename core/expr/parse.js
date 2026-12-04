@@ -19,7 +19,7 @@
 // are case-sensitive and cannot be fact ids. Fact ids match
 // [A-Za-z_][A-Za-z0-9_.-]*. String escapes: \" \\ \n \t.
 import { and, or, not, isState, compare, contains, IS_STATES, COMPARE_OPS } from "./ast.js";
-import { num, str, date, bool } from "../model/index.js";
+import { num, str, date, bool, isIsoDate } from "../model/index.js";
 
 const KEYWORDS = new Set(["and", "or", "not", "is", "contains", "true", "false", ...IS_STATES]);
 const ID_START = /[A-Za-z_]/;
@@ -31,12 +31,6 @@ class ParseError extends Error {
     super(message);
     this.position = position;
   }
-}
-
-function validDate(s) {
-  const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
 function tokenize(text) {
@@ -77,7 +71,7 @@ function tokenize(text) {
       let end, lit;
       if (dm) {
         end = i + 10;
-        if (!validDate(dm[0])) throw new ParseError(i, `invalid date "${dm[0]}"`);
+        if (!isIsoDate(dm[0])) throw new ParseError(i, `invalid date "${dm[0]}"`);
         lit = date(dm[0]);
       } else {
         const nm = /^-?\d+(\.\d+)?/.exec(text.slice(i));

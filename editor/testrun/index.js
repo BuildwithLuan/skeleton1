@@ -2,12 +2,11 @@
 // Facts text, one per line:  factId = value [| evidenceRef, evidenceRef]
 // value: UNKNOWN | ABSENT | YYYY-MM-DD | number | true | false | any other text.
 import { run, FlowError } from "../../core/engine/index.js";
+import { isIsoDate, looksLikeIsoDate } from "../../core/model/index.js";
 import { takenEdgeKeys } from "../connectors/edges.js";
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 function literalOf(text) {
-  if (DATE.test(text)) return { kind: "date", value: text };
+  if (isIsoDate(text)) return { kind: "date", value: text };
   if (text === "true" || text === "false") return { kind: "boolean", value: text === "true" };
   if (text !== "" && Number.isFinite(Number(text))) return { kind: "number", value: Number(text) };
   return { kind: "string", value: text };
@@ -29,6 +28,7 @@ export function parseFactLines(text) {
     if (value === "") return { ok: false, error: `line ${i + 1}: value is empty (use UNKNOWN)` };
     if (value === "UNKNOWN") facts[id] = { tag: "UNKNOWN" };
     else if (value === "ABSENT") facts[id] = { tag: "ABSENT", evidenceRefs: refs };
+    else if (looksLikeIsoDate(value) && !isIsoDate(value)) return { ok: false, error: `line ${i + 1}: "${value}" is not a calendar date (use YYYY-MM-DD with a real month and day)` };
     else facts[id] = { tag: "KNOWN", value: literalOf(value), evidenceRefs: refs };
   }
   return { ok: true, facts };
