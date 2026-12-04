@@ -76,6 +76,7 @@
     "checkWeight": {
       "type": "If",
       "expression": "parcelWeightKg is KNOWN",
+      "conditionText": "The parcel weight is known.",
       "exits": {
         "yes": "ready",
         "no": "requestWeight",
