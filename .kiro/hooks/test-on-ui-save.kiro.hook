@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run tests on UI save",
+  "description": "When UI code is saved, run the test suite and propose a minimal fix if it fails.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["editor/**/*.js", "apps/**/*.js", "apps/**/*.html", "editor/*.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A UI file was saved. Run `npm test` and report the result briefly. If it fails, name the failing tests and the cause, and propose a minimal fix as a diff. Do not apply the fix until the designer approves. Do not propose changes to the safety contract in `core/`. Do not push, deploy or use the network."
+  }
+}
