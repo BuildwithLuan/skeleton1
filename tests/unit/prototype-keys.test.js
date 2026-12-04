@@ -100,3 +100,29 @@ describe("prototype-named identifiers are ordinary keys", () => {
     }), { numRuns: 200 });
   });
 });
+
+describe("fact maps built by the editor and the shared resolver keep `__proto__` as an ordinary key", () => {
+  it("parseFactLines keeps a `__proto__` line as an own fact and the map has no prototype", async () => {
+    const { parseFactLines, testRun } = await import("../../editor/testrun/index.js");
+    const r = parseFactLines("__proto__ = 1 | e");
+    expect(r.ok).toBe(true);
+    expect(Object.getPrototypeOf(r.facts)).toBe(null);
+    expect(Object.hasOwn(r.facts, "__proto__")).toBe(true);
+    expect(r.facts.__proto__.tag).toBe("KNOWN");
+    // end to end: the fact reaches the engine, so the flow is READY rather than WAITING_INPUT
+    expect(testRun(flowFor("__proto__"), "__proto__ = 1 | e").result.status).toBe("READY");
+    expect(testRun(flowFor("__proto__"), "__proto__ = 2 | e").result.status).toBe("ESCALATED");
+  });
+
+  it("submit() answers a missing `__proto__` fact and the new fact map has the key as its own", async () => {
+    const { submit } = await import("../../apps/shared/resolve-missing-input.js");
+    const f = flowFor("__proto__", { expression: "__proto__ == 1" });
+    const first = run(f, {}, ctx);
+    expect(first.status).toBe("WAITING_INPUT");
+    const r = submit(f, first, "__proto__", "1");
+    expect(r.ok).toBe(true);
+    expect(Object.hasOwn(r.result.facts, "__proto__")).toBe(true);
+    expect(Object.getPrototypeOf(r.result.facts)).toBe(null);
+    expect(r.result.status).toBe("ESCALATED"); // the answer is the string "1", not the number 1: a known value, not a missing one
+  });
+});

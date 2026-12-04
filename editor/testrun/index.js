@@ -14,7 +14,7 @@ function literalOf(text) {
 
 /** @returns {{ok:true, facts:object}|{ok:false, error:string}} */
 export function parseFactLines(text) {
-  const facts = {};
+  const facts = Object.create(null); // ordinary keys: a fact id such as "__proto__" must not touch the prototype
   const lines = String(text ?? "").split("\n");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
