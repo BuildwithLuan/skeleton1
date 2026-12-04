@@ -2,7 +2,7 @@
 
 [![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-8a4fff)](docs/kiro-evidence/README.md)
 
-Built with Kiro: spec, steering, CLI task runs, an agent hook and a review pass. The record is in [docs/kiro-evidence/](docs/kiro-evidence/README.md).
+Built with Kiro: spec, five steering files, CLI task runs, two agent hooks (one with a recorded run), a custom gap-finder agent, property tests (13 of 33 design properties) and review passes. The record is in [docs/kiro-evidence/](docs/kiro-evidence/README.md).
 
 **Skeleton Crew structure.** The skeleton is `core/` (schema, expression language, engine, lint L1-L5) plus the block editor in `editor/`. Two different apps are built on it, each in its own folder: `apps/claim` (property claim triage) and `apps/dinner` (dinner planner). Both run the same engine on their own flow in `flows/`. `apps/shared` holds only shared UI helpers (DOM builders, rendering, the "Resolve missing input" section, theme). `core/` imports nothing from `editor/` or `apps/`.
 
@@ -104,7 +104,7 @@ Known limits:
 
 ## How Kiro was used
 
-The full record is in [`docs/kiro-evidence/README.md`](docs/kiro-evidence/README.md): a timeline of every Kiro session (IDE and CLI) with a readable transcript of each in `docs/kiro-evidence/sessions/`, and the raw CLI logs.
+The full record is in [`docs/kiro-evidence/README.md`](docs/kiro-evidence/README.md): a timeline of every Kiro session (IDE and CLI) and the raw CLI logs. Nine sessions (the spec work, the IDE task run, CLI runs 01 to 05 and the two hook runs) have a readable transcript in `docs/kiro-evidence/sessions/`. CLI runs 06 to 15 have no transcript (most have a raw log), and runs 16 to 30 have the raw CLI log only.
 
 **Spec-driven development.** The spec in `.kiro/specs/branchkit/` was generated in the Kiro IDE (requirements first) from `docs/PRD.md`. `requirements.md` has numbered acceptance criteria in EARS form ("THE Engine SHALL ..."). `design.md` lists 33 numbered correctness properties, for example Property 7, the readiness-revocation invariant. `tasks.md` is the ordered task list, and the CLI runs ticked tasks off in it. Because the task list, steering and PRD were the input of each run, the CLI sessions started from the same written rules instead of a fresh prompt. The evidence does not include a side-by-side run done ad hoc ("vibe coding"), so this README makes no measured comparison. What it does show: review 01 found a gap against requirements 2.8 and 4.5 (READY with an unresolved required fact) by checking the code against the spec, and the later fixes changed the spec text before the code: the printer rule (requirements 5.19, 5.20), lint L5 cycles (6.13), fact and block ids as ordinary keys (1.9) and the shared date check (10.6) were written into `requirements.md` and `design.md` first, then implemented with tests (task 19 in `tasks.md`).
 
@@ -132,6 +132,7 @@ A property test found a real bug. While Kiro built the generator for Property 15
 - Concept: the builder.
 - Code: built by Kiro from the spec.
 - Claude (a non-Kiro AI) assisted with reasoning, drafted `docs/PRD.md`, reviewed the built pages, and operated the Kiro IDE and CLI on the builder's instruction (prompts and approvals). It did not write the application code; it added the GitHub Pages workflow (`.github/workflows/pages.yml`) and the hook transcript export.
+- Claude also wrote the nine plain-words conditions stored as `conditionText` in `flows/*.json` (on the builder's behalf, before the text-to-expression session) and gave the approvals in that session and for the gap-finder fix on the builder's delegation. Kiro drafted the expressions and wrote the approved text into the flows.
 
 ## License and third-party
 
