@@ -53,15 +53,15 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - Total function over the AST that emits grammar-conforming text, adding parentheses where needed to preserve tree structure
     - _Requirements: 5.16_
 
-  - [ ]* 3.4 Create expression arbitraries
+  - [x]* 3.4 Create expression arbitraries
     - `arbitraryExpr` (AST), `arbitraryExprText` corpus, and a grammar-breaking mutator in `tests/property/arbitraries/`
     - _Requirements: 5.17, 5.18_
 
-  - [ ]* 3.5 Write property test for Kleene combinators
+  - [x]* 3.5 Write property test for Kleene combinators
     - **Property 12: Kleene combinators match the three-valued truth table**
     - **Validates: Requirements 5.11**
 
-  - [ ]* 3.6 Write property test for UNKNOWN handling in terms
+  - [x]* 3.6 Write property test for UNKNOWN handling in terms
     - **Property 11: UNKNOWN facts make comparison/contains terms unknown, never state-check terms**
     - **Validates: Requirements 5.9, 5.10**
 
@@ -73,7 +73,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - **Property 15: Expression round-trip (text-first)**
     - **Validates: Requirements 5.18**
 
-  - [ ]* 3.9 Write property test for invalid text rejection
+  - [x]* 3.9 Write property test for invalid text rejection
     - **Property 16: Invalid expression text is rejected with position**
     - **Validates: Requirements 5.15**
 
@@ -401,7 +401,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     - List Blockly (Apache-2.0) as third-party; state the MIT repository license; mention only Kiro features that actually ran
     - _Requirements: 11.10_
 
-  - [ ]* 17.3 Write a static build smoke test
+  - [x]* 17.3 Write a static build smoke test
     - After `npm run build`, assert that the output contains HTML entries for editor, claim and dinner and that no server-only files are required
     - _Requirements: 7.13_
 

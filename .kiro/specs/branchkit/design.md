@@ -93,7 +93,7 @@ Vite builds `editor/`, `apps/claim/`, and `apps/dinner/` as independent static e
 - `print(expr: Expr): string` — total function over the `Expr` AST; always produces grammar-conforming text.
 - `evaluate(expr: Expr, facts: FactMap): Trit` where `Trit = 'true' | 'false' | 'unknown'`.
 - The AST (`Expr`) mirrors the grammar directly: `And`, `Or`, `Not`, `IsState` (KNOWN/ABSENT/UNKNOWN), `Compare` (`==`,`!=`,`<`,`<=`,`>`,`>=`), `Contains`, each carrying a `factId` and, where relevant, a typed `Literal` (`number | string | date | boolean`).
-- Kleene evaluation is implemented as a small truth-table module (`kleeneAnd`, `kleeneOr`, `kleeneNot`) independent of the AST walker, so the And/Or/Not combinators are provably table-driven rather than ad hoc — this is what the Property 6 truth-table test exercises directly.
+- Kleene evaluation is implemented as a small truth-table module (`kleeneAnd`, `kleeneOr`, `kleeneNot`) independent of the AST walker, so the And/Or/Not combinators are provably table-driven rather than ad hoc — this is what the Property 12 truth-table test exercises directly.
 
 ### 3. Engine (`core/engine`)
 
