@@ -24,6 +24,21 @@ export function mount(root, nodes) {
   const idx = old.indexOf(document.activeElement);
   root.replaceChildren(...nodes);
   if (idx >= 0) root.querySelectorAll(FOCUSABLE)[idx]?.focus();
+  announce(root);
+}
+
+let lastAnnounced = "";
+
+/** Copy the status text into the fixed #live region (outside the rebuilt root). Skips unchanged text. */
+function announce(root) {
+  const live = document.getElementById("live");
+  if (!live) return;
+  const status = root.querySelector('[role="status"]');
+  status?.setAttribute("aria-live", "off"); // announced once through #live instead
+  const text = status?.textContent ?? "";
+  if (text === lastAnnounced) return;
+  lastAnnounced = text;
+  live.textContent = text;
 }
 
 /**
