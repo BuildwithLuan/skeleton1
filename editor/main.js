@@ -6,6 +6,7 @@ import { BLOCKLY_TO_FLOW } from "./blocks/specs.js";
 import { workspaceToFlow, flowToWorkspace } from "./storage/workspace.js";
 import { exportFlowFile, parseFlowText, saveToStorage, restoreFromStorage } from "./storage/files.js";
 import { testRun, formatFactLines, fixturesFor } from "./testrun/index.js";
+import { newFlow, isEmptyStartFlow } from "./storage/new-flow.js";
 import { lintReport } from "./lintpanel/index.js";
 import { createOverlay } from "./connectors/overlay.js";
 import { validateFlow } from "../core/schema/index.js";
@@ -56,6 +57,7 @@ function loadFlow(flow) {
   $("flow-id").value = flow.flowId;
   $("flow-version").value = flow.flowVersion;
   flowToWorkspace(ws, flow);
+  resetRunPanel();
   showFixturesFor(flow.flowId);
   clearHighlight();
   refreshLint();
@@ -155,7 +157,19 @@ fixtureSel.addEventListener("change", () => {
   if (f) $("facts").value = formatFactLines(f.case.facts);
 });
 
+/** Drop the facts text, the last run output and the fixture choice, so they never sit beside a different flow. */
+function resetRunPanel() {
+  $("facts").value = "";
+  $("run-out").replaceChildren();
+  fixtureSel.value = "";
+}
+
 // ---- toolbar
+$("btn-new").addEventListener("click", () => {
+  if (!isEmptyStartFlow(currentFlow()) && !window.confirm("Replace the current flow with an empty one? Unsaved changes are lost.")) return;
+  loadFlow(newFlow());
+  say("New flow my-flow started. Add blocks from the toolbox.", true);
+});
 $("btn-export").addEventListener("click", () => {
   const flow = currentFlow();
   const v = validateFlow(flow);

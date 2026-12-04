@@ -456,6 +456,9 @@ Each task is sized to be finished and tested on its own. Property tests use fast
   - [x] 19.13 Final documents, figures and evidence (G11, G12)
     - _Requirements: 11.10_
 
+  - [x] 19.14 "New" button and build-your-own hint
+    - _Requirements: 7.14, 7.15, 7.16_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -507,7 +510,7 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     { "id": 34, "tasks": ["17.3"] },
     { "id": 35, "tasks": ["18"] },
     { "id": 36, "tasks": ["19.1", "19.4", "19.7", "19.8", "19.9", "19.10"] },
-    { "id": 37, "tasks": ["19.2", "19.3", "19.5", "19.6", "19.11", "19.12", "19.13"] }
+    { "id": 37, "tasks": ["19.2", "19.3", "19.5", "19.6", "19.11", "19.12", "19.13", "19.14"] }
   ]
 }
 ```

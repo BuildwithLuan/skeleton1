@@ -52,6 +52,8 @@ Spec task numbers refer to `.kiro/specs/branchkit/tasks.md`.
 | 2026-12-04 | CLI | Run 28. Applied the two approved gap-finder wiring changes to a copy outside the repository: lint 0 findings, all-UNKNOWN facts give WAITING_INPUT. | none | none | none | [cli-run-28-fix-g4-gap-finder-run2.log](cli-run-28-fix-g4-gap-finder-run2.log), [diff](gap-finder-run2-proposed-diff-not-applied.md) |
 | 2026-12-04 | CLI | Run 29. Wrote the approved plain-words conditions as `conditionText` on nine If blocks, with a test. No expression changed. | none | none | none | [cli-run-29-fix-g3-text-to-expression-apply.log](cli-run-29-fix-g3-text-to-expression-apply.log) |
 | 2026-12-04 | CLI | Run 30. Printer fix for plain decimal numbers, round-trip and other property tests, L5 cycle detection, ordinary fact keys, one date check, media path check. | none | none | none | [cli-run-30-fix-g2b-g7.log](cli-run-30-fix-g2b-g7.log) |
+| 2026-12-04 | CLI | Run 31. Added the New button, the build hint, requirements 7.14 to 7.16, task 19.14 and 9 tests (263 to 272). The run hit the operator's 40-minute limit before the browser check finished and before committing; the operator ran the browser check. | none | none | none | [cli-run-31-new-flow.log](cli-run-31-new-flow.log) |
+| 2026-12-04 | CLI | Run 32. Gave the 1000-run readiness invariant test an explicit 30 s timeout (it took 3.5 to 4.2 s and timed out once under load; numRuns and assertions unchanged), and committed the New button work. | none | none | none | [cli-run-32-new-flow-finish.log](cli-run-32-new-flow-finish.log) |
 
 ### Notes on runs 16 to 30
 

@@ -167,6 +167,9 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 11. WHEN a Flow changes, THE Block_Editor SHALL run Lint and show the Findings in a lint panel.
 12. WHEN a Flow_Designer selects a Finding in the lint panel, THE Block_Editor SHALL focus the Block named by `blockId`.
 13. THE Block_Editor SHALL run as a static build without a server.
+14. WHEN a Flow_Designer presses "New", THE Block_Editor SHALL replace the workspace with a Flow that contains only a Start Block (flow id "my-flow", version "0.1.0", `next` unwired), show only "Typed facts" in the fixture list, clear the facts box, the run output and the Block highlights, and run Lint.
+15. IF the workspace contains Blocks other than a lone unwired Start Block, THEN THE Block_Editor SHALL ask the Flow_Designer to confirm before replacing the Flow, and SHALL keep the current Flow unchanged when the Flow_Designer declines.
+16. THE Block_Editor SHALL show one line of text that tells the Flow_Designer how to build a Flow from the empty Flow.
 
 ### Requirement 8: Claim_App
 

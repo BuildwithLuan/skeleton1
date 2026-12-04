@@ -12,6 +12,8 @@ import { lintReport } from "../../editor/lintpanel/index.js";
 import { edgesOf, takenEdgeKeys } from "../../editor/connectors/edges.js";
 import { flowToDescriptors } from "../../editor/storage/flow-model.js";
 import { approveExpression } from "../../editor/blocks/approve.js";
+import { newFlow, isEmptyStartFlow } from "../../editor/storage/new-flow.js";
+import { validateFlow } from "../../core/schema/index.js";
 
 const flow = (n) => JSON.parse(readFileSync(resolve(process.cwd(), `flows/${n}.flow.json`), "utf8"));
 registerBlocks();
@@ -163,5 +165,64 @@ describe("sample flows in the editor", () => {
     expect(ids.length).toBeGreaterThanOrEqual(5);
     for (const id of ids) expect(src).toContain(`../flows/${id}.flow.json`);
     for (const id of ids) expect(src).toMatch(new RegExp(`\\b${id}:\\s*${id}Flow`));
+  });
+});
+
+describe("New flow", () => {
+  const fakeStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+  const allFx = () => readdirSync(resolve(process.cwd(), "fixtures")).flatMap((d) => readdirSync(resolve(process.cwd(), "fixtures", d)).map((f) => JSON.parse(readFileSync(resolve(process.cwd(), "fixtures", d, f), "utf8"))));
+
+  it("is a valid flow with only a Start block and next unwired", () => {
+    const f = newFlow();
+    expect(validateFlow(f).ok).toBe(true);
+    expect(Object.keys(f.blocks)).toEqual(["start"]);
+    expect(f.blocks.start).toEqual({ type: "Start", exits: { next: null } });
+  });
+  it("has the default id and version, and each call returns a fresh object", () => {
+    const a = newFlow();
+    expect([a.flowId, a.flowVersion, a.start]).toEqual(["my-flow", "0.1.0", "start"]);
+    a.blocks.start.exits.next = "x";
+    expect(newFlow().blocks.start.exits.next).toBeNull();
+  });
+  it("lints to exactly two L5 findings on start", () => {
+    const r = lintReport(newFlow());
+    expect(r.schemaError).toBeFalsy();
+    expect(r.findings).toHaveLength(2);
+    expect(r.findings.every((x) => x.ruleId === "L5" && x.blockId === "start")).toBe(true);
+  });
+  it("round-trips through the workspace as one block", () => {
+    const ws = new Blockly.Workspace();
+    flowToWorkspace(ws, newFlow());
+    expect(flowBlocks(ws)).toHaveLength(1);
+    expect(workspaceToFlow(ws, meta(newFlow()))).toEqual(newFlow());
+  });
+  it("matches no fixture", () => {
+    expect(fixturesFor(allFx(), "my-flow")).toEqual([]);
+  });
+  it("Test run reports the unwired next exit instead of throwing", () => {
+    const r = testRun(newFlow(), "");
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/next/);
+  });
+  it("saves and restores through browser storage", () => {
+    const st = fakeStorage();
+    expect(saveToStorage(st, newFlow()).ok).toBe(true);
+    const r = restoreFromStorage(st);
+    expect(r.ok).toBe(true);
+    expect(r.flow).toEqual(newFlow());
+  });
+  it("isEmptyStartFlow is true only for a lone unwired Start", () => {
+    expect(isEmptyStartFlow(newFlow())).toBe(true);
+    expect(isEmptyStartFlow(flow("claim"))).toBe(false);
+    const wired = newFlow();
+    wired.blocks.start.exits.next = "start";
+    expect(isEmptyStartFlow(wired)).toBe(false);
+    expect(isEmptyStartFlow(null)).toBe(false);
+  });
+  it("editor page has the New button and both hints", () => {
+    const h = readFileSync(resolve(process.cwd(), "editor/index.html"), "utf8");
+    expect(h).toContain('id="btn-new"');
+    expect(h).toContain("Build your own: press New, drag blocks from the toolbox, wire the exits, press Run.");
+    expect(h).toContain("Pick a sample, pick a fixture, press Run.");
   });
 });

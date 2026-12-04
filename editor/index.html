@@ -10,7 +10,9 @@
 <body>
   <header><span class="ghost">&#x1F47B;</span><h1>BranchKit block editor</h1><small>unknown exits are never merged into "no"</small></header>
   <p class="note demo-hint">Pick a sample, pick a fixture, press Run. Follow the dotted unknown exits: they stop before Ready.</p>
+  <p class="note demo-hint">Build your own: press New, drag blocks from the toolbox, wire the exits, press Run.</p>
   <div class="toolbar">
+    <button id="btn-new" class="secondary" aria-label="New empty flow" title="Start an empty flow">New</button>
     <label>Flow id <input id="flow-id" type="text" value="my-flow" /></label>
     <label>Version <input id="flow-version" type="text" value="0.1.0" /></label>
     <span class="sep" aria-hidden="true"></span>

@@ -9,11 +9,11 @@ Built with Kiro: spec, five steering files, CLI task runs, two agent hooks (one 
 ## Try it
 
 - Landing: https://buildwithluan.github.io/skeleton1/
-- Block editor: https://buildwithluan.github.io/skeleton1/editor/
+- Block editor: https://buildwithluan.github.io/skeleton1/editor/ (press New to build your own)
 - Claim triage app: https://buildwithluan.github.io/skeleton1/apps/claim/
 - Dinner app: https://buildwithluan.github.io/skeleton1/apps/dinner/
 
-The demo video matches the repository at commit 7de2f00 in its spoken numbers (263 tests) and in the closing scene (gap-finder agent, 13 property tests). Its screen recordings of the editor and apps were made earlier, at commit 389f2c9, so they do not yet show the plain-words text on nine If blocks, the sixth sample or the one-line demo hint.
+The demo video matches the repository at commit 7de2f00 in its spoken numbers (263 tests) and in the closing scene (gap-finder agent, 13 property tests). Its screen recordings of the editor and apps were made earlier, at commit 389f2c9, so they do not yet show the plain-words text on nine If blocks, the sixth sample or the one-line demo hint. The video also does not show the "New" button.
 
 ## What Kiro fixed
 
@@ -25,7 +25,7 @@ The demo video matches the repository at commit 7de2f00 in its spoken numbers (2
 
 A skeleton for **stop-aware decision flows**. A designer assembles a procedure from blocks. One deterministic engine runs it. Every condition has three exits (yes / no / **unknown**), so missing information never silently passes to "ready".
 
-- `editor/`: block editor (Blockly) with connector lines, lint panel and Test_Run trace.
+- `editor/`: block editor (Blockly) with connector lines, lint panel and Test_Run trace. Press "New" to start from an empty flow (one Start block) and build your own.
 - `apps/claim`: property claim triage assistant. READY is shown as "Investigation checklist ready". It makes no eligibility, coverage, payout or fraud decision. REVIEWED records a human review, not a decision.
 - `apps/dinner`: dinner menu picker. It only withholds a candidate while allergy facts are unresolved or declared. It does not certify any dish as safe.
 - Three more editor samples, each built to show what the third `unknown` exit stops (all synthetic, none makes an eligibility, coverage, payout, fraud, medical, legal or food-safety decision):
@@ -59,7 +59,7 @@ npm run build         # static build in dist/ (landing page, editor, claim, dinn
 ## Checks
 
 ```
-npm test                 # unit, property and invariant tests (33 files, 263 tests)
+npm test                 # unit, property and invariant tests (33 files, 272 tests)
 npm run test:invariants  # readiness-revocation invariant only
 npm run lint:flows       # branch lint L1-L5 on flows/*.json (5 flows); non-zero exit on findings
 ```
@@ -118,7 +118,7 @@ The full record is in [`docs/kiro-evidence/README.md`](docs/kiro-evidence/README
 
 **Gap finder.** `.kiro/agents/gap-finder.json` is a custom agent with read, grep, glob and a shell limited to lint and the parser. It has no write tool. On `examples/gaps/venue-gaps.flow.json` it reported the two planted gaps and a diff to close them ([run 20](docs/kiro-evidence/cli-run-20-fix-g4-gap-finder-run1.log)). On the five real flows it found nothing beyond lint ([run 21](docs/kiro-evidence/cli-run-21-fix-g4-gap-finder-run3.log)). The approved fix was applied to a copy outside the repository only.
 
-**Property-based testing.** 13 of the 33 correctness properties in `design.md` are implemented as fast-check tests, found by counting the `Feature: branchkit, Property N` tags in `tests/`: Properties 3, 7, 11 to 19, 21 and 22, in 13 files with 80 to 1000 runs per property (`tests/invariants/readiness-revocation.test.js`, Property 7, runs 1000 times). One more fast-check test, without a tag, covers prototype-named ids in `tests/unit/prototype-keys.test.js`. The other 20 properties are not implemented as property tests. The full suite (`npm test`) is 33 files and 263 tests, all passing.
+**Property-based testing.** 13 of the 33 correctness properties in `design.md` are implemented as fast-check tests, found by counting the `Feature: branchkit, Property N` tags in `tests/`: Properties 3, 7, 11 to 19, 21 and 22, in 13 files with 80 to 1000 runs per property (`tests/invariants/readiness-revocation.test.js`, Property 7, runs 1000 times). One more fast-check test, without a tag, covers prototype-named ids in `tests/unit/prototype-keys.test.js`. The other 20 properties are not implemented as property tests. The full suite (`npm test`) is 33 files and 272 tests, all passing.
 
 A property test found a real bug. While Kiro built the generator for Property 15 (round trip from text), it found that `print` wrote `1e+21` and `1e-7`, which `parse` rejects. It reproduced the bug through the real API and the printer was fixed (commit `6974b08`). Two limits were also recorded in a mutation run kept outside the repository: the first committed Property 15 did not catch the old printer, because its generator rarely produced numbers with more than 21 digits (Property 14 and the unit tests did; the generator was fixed in `7c39d2f` and the rerun caught it), and it did not catch `<=` read as `<`, because a wrong parse still round-trips with itself. The stronger version compares with the tree the text was generated from. The lint L5 cycle gap, the prototype-name crashes, the `Proxy` and the date-check differences came from the final review, not from a property test. Review 01 shows the same kind of limit: the invariant test only generates flows that already pass lint, so it could not see the engine returning READY for a flow that skips a required-fact check. That was found by review and closed in the engine with unit tests.
 

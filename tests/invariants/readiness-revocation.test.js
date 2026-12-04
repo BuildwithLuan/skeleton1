@@ -92,5 +92,5 @@ describe("readiness-revocation invariant", () => {
     );
     expect(readySeen).toBeGreaterThan(0); // the generator does reach READY, so the check is not vacuous
     expect(withheld).toBeGreaterThan(0);
-  });
+  }, 30000);
 });
