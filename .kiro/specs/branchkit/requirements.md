@@ -60,6 +60,7 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 6. WHEN the same Flow and the same Facts are evaluated more than once, THE Engine SHALL produce identical Status and Trace each time.
 7. THE Engine SHALL execute only Flow JSON that has passed schema validation.
 8. IF Flow JSON fails schema validation, THEN THE Engine SHALL reject the Flow and return an error naming the invalid field.
+9. THE Engine SHALL treat every Fact identifier and every Block identifier, including `constructor`, `toString` and `__proto__`, as an ordinary key: a name that is not an own key of the Fact map is UNKNOWN, and no such name changes how an Expression is evaluated or throws.
 
 ### Requirement 2: Status computation
 
@@ -214,6 +215,7 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 3. WHEN an answer is submitted, THE Engine SHALL increase `inputRevision` by one and recompute Status and Trace for the same Case.
 4. IF an Operator submits an empty answer, THEN THE Resolve_Missing_Input control SHALL keep the Fact unchanged and show an error.
 5. THE Resolve_Missing_Input control SHALL be shared by Claim_App and Dinner_App.
+6. IF an Operator or Flow_Designer enters a value of the form YYYY-MM-DD that is not a calendar-valid date (for example 2025-13-45), THEN THE Resolve_Missing_Input control and the Block_Editor Test_Run SHALL reject it with an error and leave the Case unchanged. The Expression_Parser, the Claim_App and these two controls SHALL use one shared calendar-date check.
 
 ### Requirement 11: Acceptance verification
 
