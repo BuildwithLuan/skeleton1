@@ -67,6 +67,21 @@ describe("run", () => {
     expect(() => run(f, {}, ctx())).toThrow(FlowError);
     try { run(f, {}, ctx()); } catch (e) { expect(e.kind).toBe("schema"); expect(e.path).toBe("blocks.i.expression"); }
   });
+  it("still refuses to walk a flow that loops (defence in depth behind lint L5)", () => {
+    const loop = {
+      flowId: "c", flowVersion: "1", start: "s",
+      blocks: {
+        s: { type: "Start", exits: { next: "a" } },
+        a: { type: "Ask_Fact", id: "x", prompt: "?", required: false, absentAllowed: false, exits: { next: "i" } },
+        i: { type: "If", expression: "x is KNOWN", exits: { yes: "a", no: "q", unknown: "a" } },
+        q: { type: "Stop_Request_Input", missing: [] },
+      },
+    };
+    let err;
+    try { run(loop, { x: known(str("v")) }, ctx()); } catch (e) { err = e; }
+    expect(err).toBeInstanceOf(FlowError);
+    expect(err.kind).toBe("structure");
+  });
   it("fails closed on an unwired exit", () => {
     const f = flow();
     f.blocks.i.exits.no = null;

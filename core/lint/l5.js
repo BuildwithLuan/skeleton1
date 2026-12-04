@@ -1,7 +1,40 @@
 import { makeFinding } from "../model/index.js";
-import { blockIds, rootOf, reachableFrom, successors, wiredExits, isStop } from "./graph.js";
+import { blockIds, rootOf, reachableFrom, successors, wiredExits, isStop, traversalOrder } from "./graph.js";
 
-/** L5: exactly one Start; every block reachable; every path ends in a Stop. */
+/**
+ * Cycles by depth-first search with white/grey/black marks. Iterative (explicit stack), so a long chain of blocks
+ * cannot overflow the call stack; O(blocks + exits). Starts at the root, then at each block not yet visited in
+ * declaration order, so cycles among unreachable blocks are found too. Each back edge (source -> grey block) gives
+ * one finding naming the blocks on the cycle, in order. Output order follows the fixed traversal and exit order.
+ */
+function findCycles(flow) {
+  const out = [];
+  const colour = Object.create(null); // absent = white, 1 = grey (on the stack), 2 = black (done)
+  for (const start of traversalOrder(flow).order) {
+    if (colour[start]) continue;
+    const path = [start];
+    const todo = [[...new Set(successors(flow, start))]]; // successors of each path entry, and the index of the next one to visit
+    colour[start] = 1;
+    const next = [0];
+    while (path.length) {
+      const top = path.length - 1;
+      const succ = todo[top];
+      if (next[top] >= succ.length) { colour[path[top]] = 2; path.pop(); todo.pop(); next.pop(); continue; }
+      const t = succ[next[top]++];
+      if (colour[t] === 1) {
+        const cycle = [...path.slice(path.indexOf(t)), t].map((b) => `"${b}"`).join(" -> ");
+        const from = path[top];
+        out.push(makeFinding("L5", from, `The exits of "${from}" lead back to "${t}": the blocks form a cycle ${cycle}, so a path can loop without ending in a Stop block.`,
+          `Break the cycle: wire one exit of "${from}" to a Stop block (or to a block that is not already on the path).`));
+      } else if (!colour[t]) {
+        colour[t] = 1; path.push(t); todo.push([...new Set(successors(flow, t))]); next.push(0);
+      }
+    }
+  }
+  return out;
+}
+
+/** L5: exactly one Start; every block reachable; every path ends in a Stop; no cycles. */
 export function checkL5(flow) {
   const out = [];
   const ids = blockIds(flow);
@@ -42,5 +75,6 @@ export function checkL5(flow) {
       out.push(makeFinding("L5", id, `No path from "${id}" ends in a Stop block.`, `Route "${id}" onward to a Stop block.`));
     }
   }
+  out.push(...findCycles(flow));
   return out;
 }

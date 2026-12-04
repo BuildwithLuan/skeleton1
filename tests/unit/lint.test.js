@@ -56,7 +56,7 @@ describe("lint", () => {
     f.blocks.i.expression = "x is KNOWN or x is ABSENT";
     expect(checkL4(f)).toEqual([]);
   });
-  it("L5 reports extra starts, unreachable blocks, dangling exits and stop-less loops", () => {
+  it("L5 reports extra starts, unreachable blocks, dangling exits and blocks with no path to a Stop", () => {
     const f = good();
     f.blocks.s2 = { type: "Start", exits: { next: "a" } };
     f.blocks.orphan = { type: "Stop_Ready" };
@@ -70,6 +70,70 @@ describe("lint", () => {
     const h = good();
     h.blocks.a.exits.next = "a";
     expect(checkL5(h).some((x) => x.blockId === "a")).toBe(true);
+  });
+  describe("L5 cycles (requirement 6.13)", () => {
+    const flowWith = (blocks) => ({ flowId: "c", flowVersion: "1", start: "s", blocks: { s: { type: "Start", exits: { next: blocks.first } }, ...blocks.rest } });
+    const ask = (id, next) => ({ type: "Ask_Fact", id, prompt: "?", required: false, absentAllowed: false, exits: { next } });
+    const stop = { type: "Stop_Request_Input", missing: [] };
+    const cycles = (f) => checkL5(f).filter((x) => /cycle/i.test(x.message));
+
+    it("reports the review reproduction: a loop back to an earlier Ask_Fact that can still reach a Stop", () => {
+      const f = flowWith({ first: "a", rest: {
+        a: ask("x", "i"),
+        i: { type: "If", expression: "x is KNOWN", exits: { yes: "a", no: "q", unknown: "q" } },
+        q: { type: "Stop_Request_Input", missing: ["x"] },
+      } });
+      const found = cycles(f);
+      expect(found.length).toBe(1);
+      expect(found[0]).toMatchObject({ ruleId: "L5", blockId: "i" });
+      expect(found[0].message).toMatch(/"a" -> "i" -> "a"/);
+      expect(found[0].suggestedFix).toMatch(/Stop/);
+      expect(lint(f).some((x) => x.ruleId === "L5")).toBe(true);
+    });
+    it("reports a self loop", () => {
+      const f = flowWith({ first: "i", rest: { i: { type: "If", expression: "x is KNOWN", exits: { yes: "i", no: "q", unknown: "q" } }, q: stop } });
+      const found = cycles(f);
+      expect(found.map((x) => x.blockId)).toEqual(["i"]);
+    });
+    it("reports a two-block cycle once", () => {
+      const f = flowWith({ first: "a", rest: { a: ask("x", "b"), b: ask("y", "a") } });
+      expect(cycles(f).length).toBe(1);
+    });
+    it("reports two independent cycles as two findings, in a fixed order", () => {
+      const f = flowWith({ first: "i1", rest: {
+        i1: { type: "If", expression: "x is KNOWN", exits: { yes: "a", no: "i2", unknown: "q" } },
+        a: ask("x", "i1"),
+        i2: { type: "If", expression: "x is KNOWN", exits: { yes: "b", no: "q", unknown: "q" } },
+        b: ask("y", "i2"),
+        q: stop,
+      } });
+      expect(cycles(f).map((x) => x.blockId)).toEqual(["a", "b"]);
+      expect(cycles(structuredClone(f))).toEqual(cycles(f));
+    });
+    it("reports a cycle among unreachable blocks too", () => {
+      const f = flowWith({ first: "q", rest: { q: stop, a: ask("x", "b"), b: ask("y", "a") } });
+      expect(cycles(f).length).toBe(1);
+    });
+    it("gives no cycle finding for a diamond where two paths merge", () => {
+      const f = flowWith({ first: "i", rest: {
+        i: { type: "If", expression: "x is KNOWN", exits: { yes: "a", no: "b", unknown: "q" } },
+        a: ask("x", "m"), b: ask("y", "m"), m: ask("z", "q"), q: stop,
+      } });
+      expect(cycles(f)).toEqual([]);
+      expect(checkL5(f)).toEqual([]);
+    });
+    it("terminates on a long chain that ends in a cycle (no recursion)", () => {
+      const rest = { q: stop };
+      const n = 12000;
+      for (let k = 0; k < n; k++) rest[`a${k}`] = ask(`f${k}`, k === n - 1 ? "a0" : `a${k + 1}`);
+      const f = flowWith({ first: "a0", rest });
+      expect(cycles(f).length).toBe(1);
+    });
+    it("leaves the shipped flows free of cycle findings", () => {
+      for (const file of readdirSync("flows").filter((n) => n.endsWith(".json"))) {
+        expect(cycles(JSON.parse(readFileSync(`flows/${file}`, "utf8")))).toEqual([]);
+      }
+    });
   });
   it("L1 names each unwired exit", () => {
     const f = good();
