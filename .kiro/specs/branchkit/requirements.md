@@ -71,7 +71,7 @@ Out of scope: runtime LLM calls, model training, eligibility, coverage, payout o
 2. WHEN a Flow evaluation reaches a Stop_Request_Input Block, THE Engine SHALL set Status to WAITING_INPUT and list the missing Fact identifiers.
 3. WHEN a Flow evaluation reaches a Stop_Ready Block, THE Engine SHALL set Status to READY.
 4. THE Engine SHALL retain a Review_Record across re-evaluation only while its `inputRevision`, `packVersion` and `flowVersion` match the current Case, and SHALL otherwise set `review` to null.
-5. THE Engine SHALL determine Status solely from the Stop Block that the Flow evaluation reaches, with no separate status logic outside that Stop Block.
+5. THE Engine SHALL determine Status from the Stop Block that the Flow evaluation reaches, with no separate status logic outside that Stop Block. The one exception is the backstop of requirement 2.8: WHEN the walk reaches a Stop_Ready Block while a Required_Fact of the Flow is unresolved (UNKNOWN, or ABSENT where `absentAllowed` is false), THE Engine SHALL set Status to WAITING_INPUT instead of READY and list the unresolved Fact identifiers. Flows that pass Lint never take this branch.
 6. THE shipped Flows `flows/claim.flow.json` and `flows/dinner.flow.json` SHALL check conflicts and declared allergies, respectively, before any path reaches a Stop_Ready Block, so that ESCALATED takes precedence over WAITING_INPUT and READY.
 7. THE Engine SHALL add one Trace entry per visited Block containing `blockId`, `ruleId`, `exit`, `reason` and `evidenceRefs`.
 8. IF a Required_Fact is UNKNOWN, THEN THE Engine SHALL set Status to a value other than READY and REVIEWED.

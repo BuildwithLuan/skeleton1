@@ -101,7 +101,7 @@ Vite builds `editor/`, `apps/claim/`, and `apps/dinner/` as independent static e
 - `acknowledge(result: EngineResult, acknowledgedBy: string): Result<EngineResult, AckError>` — the only producer of REVIEWED. It transitions READY → REVIEWED and records the current `{ acknowledgedBy, inputRevision, packVersion, flowVersion }`; it rejects otherwise without mutating status or review (Requirement 3).
 - `applyEdit(result: EngineResult, factId: FactId, newValue: FactValue): EngineResult` — the single atomic entry point for any Fact change. Internally: increments `inputRevision`, re-runs `run` against the updated facts, and returns a wholly new `EngineResult`. Because `inputRevision` changed, the old review record can never match, so `review` is always null after an edit (Requirements 4.1, 4.2). There is no partial-update path; callers (apps, Resolve_Missing_Input) never mutate `facts`/`status`/`trace` directly, which is what makes Requirement 4.2's atomicity structural rather than a discipline the caller must uphold.
 - Internally the block visitor is a straightforward graph walk from the single Start block, evaluating `If`/`Conflict_Check` via `core/expr`, and resolving requirement-satisfaction for each Ask_Fact via its Required_Fact `(state, absentAllowed)` pair.
-- Status is set by the Stop block the walk reaches, and nowhere else (Requirement 2.5): Stop_Escalate → ESCALATED (this is what "safety flag" means: a path that reached a Stop_Escalate, e.g. a Conflict_Check "conflict" exit or a declared allergy), Stop_Request_Input → WAITING_INPUT with its missing Fact identifiers, Stop_Ready → READY. The engine has no separate precedence function. Precedence of ESCALATED over WAITING_INPUT over READY comes from flow structure: the shipped `claim.flow.json` and `dinner.flow.json` check conflicts and declared allergies before any path can reach Stop_Ready (Requirement 2.6), and L2/L4 lint guarantee unknown or unchecked Required_Facts cannot reach Stop_Ready. Property 5 pins this down.
+- Status is set by the Stop block the walk reaches (Requirement 2.5), with one exception: a Stop_Ready reached while a Required_Fact of the Flow is unresolved yields WAITING_INPUT with the unresolved Fact identifiers (the fail-closed backstop in `core/engine/run.js`, Requirement 2.8; Flows that pass Lint never take it): Stop_Escalate → ESCALATED (this is what "safety flag" means: a path that reached a Stop_Escalate, e.g. a Conflict_Check "conflict" exit or a declared allergy), Stop_Request_Input → WAITING_INPUT with its missing Fact identifiers, Stop_Ready → READY. The engine has no separate precedence function. Precedence of ESCALATED over WAITING_INPUT over READY comes from flow structure: the shipped `claim.flow.json` and `dinner.flow.json` check conflicts and declared allergies before any path can reach Stop_Ready (Requirement 2.6), and L2/L4 lint guarantee unknown or unchecked Required_Facts cannot reach Stop_Ready. Property 5 pins this down.
 
 ### 4. Lint (`core/lint`)
 
@@ -143,12 +143,16 @@ Block =
   | { type: "Start", exits: { next: BlockId } }
   | { type: "Ask_Fact", id: FactId, prompt: string, required: boolean,
       absentAllowed: boolean, exits: { next: BlockId } }
-  | { type: "If", expression: string, exits: { yes: BlockId, no: BlockId, unknown: BlockId } }
+  | { type: "If", expression: string, conditionText?: string,
+      exits: { yes: BlockId, no: BlockId, unknown: BlockId } }
   | { type: "Conflict_Check", factId: FactId, sources: string[],
       exits: { agree: BlockId, conflict: BlockId, unknown: BlockId } }
   | { type: "Stop_Request_Input", missing: FactId[] }
   | { type: "Stop_Escalate", handoffTarget: string }
   | { type: "Stop_Ready" }
+
+// `conditionText` is an optional, editor-only field of If blocks (Requirements 7.4 and 7.7). The Engine and Lint never read it,
+// schema validation accepts it, and export then import keeps it. The editor's "approved expression" field is `expression`.
 
 Fact =
   | { tag: "KNOWN", value: Literal, evidenceRefs: string[] }
@@ -228,9 +232,9 @@ For any Ask_Fact Block and an ABSENT Fact for that Block's id, the Fact satisfie
 
 ### Property 5: Status is the reached Stop block
 
-For any schema-valid Flow and any Case, the Engine SHALL set Status to ESCALATED if the walk reaches a Stop_Escalate Block, to WAITING_INPUT (listing the missing Fact identifiers) if it reaches a Stop_Request_Input Block, and to READY if it reaches a Stop_Ready Block, with no status logic outside the reached Stop Block. For the shipped `claim.flow.json` and `dinner.flow.json`, any Case with a conflicting date of loss or a declared allergy reaches Stop_Escalate before any Stop_Ready, so ESCALATED takes precedence over WAITING_INPUT and READY.
+For any schema-valid Flow and any Case, the Engine SHALL set Status to ESCALATED if the walk reaches a Stop_Escalate Block, to WAITING_INPUT (listing the missing Fact identifiers) if it reaches a Stop_Request_Input Block, and to READY if it reaches a Stop_Ready Block, with no status logic outside the reached Stop Block except the backstop: a Stop_Ready reached while a Required_Fact is unresolved yields WAITING_INPUT, never READY. For the shipped `claim.flow.json` and `dinner.flow.json`, any Case with a conflicting date of loss or a declared allergy reaches Stop_Escalate before any Stop_Ready, so ESCALATED takes precedence over WAITING_INPUT and READY.
 
-**Validates: Requirements 2.1, 2.2, 2.3, 2.5, 2.6**
+**Validates: Requirements 2.1, 2.2, 2.3, 2.5, 2.6, 2.8**
 
 ### Property 6: Trace completeness
 

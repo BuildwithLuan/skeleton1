@@ -408,6 +408,54 @@ Each task is sized to be finished and tested on its own. Property tests use fast
 - [x] 18. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [ ] 19. Post-review fixes (fix plan of the final review, groups G2 to G10)
+  - [x] 19.1 Printer writes plain decimal numbers (G2 print bug)
+    - `print` expands exponent notation, prints `-0` as `-0` and throws RangeError for NaN and Infinity; unit tests with the reproductions `1e21` and `1e-7`
+    - _Requirements: 5.16, 5.19, 5.20_
+
+  - [x] 19.2 Round-trip properties over the full finite number range (G2)
+    - Properties 14 and 15 with the number arbitrary widened to all finite doubles; Property 15 compares the parsed text with the tree the text was generated from
+    - _Requirements: 5.17, 5.18, 5.19_
+
+  - [x] 19.3 Properties 3, 22, 13, 17, 19 and 21 (G2)
+    - Engine determinism, lint determinism and exit codes, exit routing, L1, L3 and L5 (acyclic) properties; each checked with a mutation run recorded outside the repository
+    - _Requirements: 1.6, 5.12, 5.13, 5.14, 6.1, 6.3, 6.5, 6.6, 6.7, 6.9, 6.10, 6.11_
+
+  - [x] 19.4 Align spec text with the code (G5)
+    - Requirement 2.5 and Property 5 state the Stop_Ready backstop; the design Flow type lists the optional `conditionText` of If blocks
+    - _Requirements: 2.5, 2.8, 7.4, 7.7_
+
+  - [ ] 19.5 Text-to-expression session (G3)
+    - Plain-words conditions converted to grammar text by Kiro in a recorded session and saved only after approval
+    - _Requirements: 7.7, 7.8, 7.9_
+
+  - [ ] 19.6 Gap-finder agent, gapped sample flow, second hook and steering mode (G4)
+    - _Requirements: 6.1, 6.2, 6.8, 11.6_
+
+  - [ ] 19.7 L5 detects cycles (G6)
+    - Iterative colouring depth-first search; a Finding with ruleId L5 names a block on the cycle
+    - _Requirements: 6.13_
+
+  - [ ] 19.8 Fact identifiers are ordinary keys (G7-1)
+    - Prototype-less fact maps, own-property lookups, no Proxy, prototype-less blocks map in schema validation
+    - _Requirements: 1.9_
+
+  - [ ] 19.9 One calendar-date check shared by parser, apps and editor (G7-2)
+    - _Requirements: 5.8, 10.6_
+
+  - [ ] 19.10 Path containment check for the dev server media route (G7-3)
+    - _Requirements: 7.13_
+
+  - [ ] 19.11 Editor and app polish (G8)
+    - Demo path hint, stable status region, keyboard limits documented
+    - _Requirements: 7.13, 11.10_
+
+  - [ ] 19.12 Smaller Blockly import and Content-Security-Policy (G9, G10)
+    - _Requirements: 7.13_
+
+  - [ ] 19.13 Final documents, figures and evidence (G11, G12)
+    - _Requirements: 11.10_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -457,7 +505,9 @@ Each task is sized to be finished and tested on its own. Property tests use fast
     { "id": 32, "tasks": ["16"] },
     { "id": 33, "tasks": ["17.1", "17.2"] },
     { "id": 34, "tasks": ["17.3"] },
-    { "id": 35, "tasks": ["18"] }
+    { "id": 35, "tasks": ["18"] },
+    { "id": 36, "tasks": ["19.1", "19.4", "19.7", "19.8", "19.9", "19.10"] },
+    { "id": 37, "tasks": ["19.2", "19.3", "19.5", "19.6", "19.11", "19.12", "19.13"] }
   ]
 }
 ```
