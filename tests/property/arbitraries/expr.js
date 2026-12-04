@@ -58,12 +58,20 @@ export const arbitraryExpr = fc.letrec((tie) => ({
 // from the grammar (and/or chain left-nested, `not` binds to one unary), not by calling parse().
 const mustWs = fc.constantFrom(" ", "  ", "\t", "\n");
 const optWs = fc.constantFrom("", "", " ");
-const digits = (min, max) => fc.array(fc.constantFrom(..."0123456789"), { minLength: min, maxLength: max }).map((d) => d.join(""));
+const DIGIT_CHARS = [..."0123456789"];
+const digits = (min, max) => fc.array(fc.constantFrom(...DIGIT_CHARS), { minLength: min, maxLength: max }).map((d) => d.join(""));
+// fast-check keeps arrays short by default, so lengths are drawn explicitly: the long integer parts and the
+// fractions with many leading zeros are what make String(n) switch to exponent notation (>= 1e21, < 1e-6).
+const longDigits = fc.integer({ min: 1, max: 30 }).chain((n) => digits(n, n));
+const zerosThenDigits = fc.tuple(fc.integer({ min: 0, max: 14 }), digits(1, 6)).map(([z, d]) => "0".repeat(z) + d);
 
-// Plain decimal number text as the grammar spells it: -?\d+(\.\d+)?, with long integer parts, long
-// fractions and leading zeros so values on both sides of the exponent-notation thresholds occur.
+// Plain decimal number text as the grammar spells it: -?\d+(\.\d+)?, with leading zeros allowed.
 const arbNumberText = fc
-  .tuple(fc.constantFrom("", "-"), digits(1, 30), fc.option(digits(1, 30), { nil: undefined }))
+  .tuple(
+    fc.constantFrom("", "-"),
+    fc.oneof(digits(1, 4), longDigits, fc.constantFrom("0", "00", "1" + "0".repeat(21))),
+    fc.option(fc.oneof(digits(1, 4), longDigits, zerosThenDigits), { nil: undefined }),
+  )
   .map(([sign, int, frac]) => {
     const text = `${sign}${int}${frac === undefined ? "" : "." + frac}`;
     return { text, lit: num(Number(text)) };
