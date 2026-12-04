@@ -16,10 +16,11 @@ import dinnerFlow from "../flows/dinner.flow.json";
 import releaseFlow from "../flows/release.flow.json";
 import dispatchFlow from "../flows/dispatch.flow.json";
 import venueFlow from "../flows/venue.flow.json";
+import venueGapsFlow from "../examples/gaps/venue-gaps.flow.json";
 
 const fixtureModules = import.meta.glob("../fixtures/*/*.json", { eager: true, import: "default" });
 const allFixtures = sortFixtures(Object.values(fixtureModules));
-const samples = { claim: claimFlow, dinner: dinnerFlow, release: releaseFlow, dispatch: dispatchFlow, venue: venueFlow };
+const samples = { claim: claimFlow, dinner: dinnerFlow, release: releaseFlow, dispatch: dispatchFlow, venue: venueFlow, "venue (gaps)": venueGapsFlow };
 let fixtures = [];
 
 const $ = (id) => document.getElementById(id);

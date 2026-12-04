@@ -1,0 +1,103 @@
+{
+  "flowId": "venue-gaps",
+  "flowVersion": "0.1.0",
+  "start": "start",
+  "blocks": {
+    "start": {
+      "type": "Start",
+      "exits": {
+        "next": "askGuests"
+      }
+    },
+    "askGuests": {
+      "type": "Ask_Fact",
+      "id": "expectedGuests",
+      "prompt": "Expected guests (count)",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askTables"
+      }
+    },
+    "askTables": {
+      "type": "Ask_Fact",
+      "id": "tablesRequested",
+      "prompt": "Tables requested (count)",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "askKey"
+      }
+    },
+    "askKey": {
+      "type": "Ask_Fact",
+      "id": "keyHolder",
+      "prompt": "Key holder name (ABSENT = confirmed nobody assigned)",
+      "required": true,
+      "absentAllowed": false,
+      "exits": {
+        "next": "checkOversize"
+      }
+    },
+    "checkOversize": {
+      "type": "If",
+      "expression": "expectedGuests > 120 or tablesRequested > 30",
+      "exits": {
+        "yes": "escalateOversize",
+        "no": "checkCountsKnown",
+        "unknown": null
+      }
+    },
+    "checkCountsKnown": {
+      "type": "If",
+      "expression": "expectedGuests is KNOWN and tablesRequested is KNOWN",
+      "exits": {
+        "yes": "checkKeyAbsent",
+        "no": "requestCounts",
+        "unknown": "requestCounts"
+      }
+    },
+    "checkKeyAbsent": {
+      "type": "If",
+      "expression": "keyHolder is ABSENT",
+      "exits": {
+        "yes": "escalateKey",
+        "no": "checkKey",
+        "unknown": "requestKey"
+      }
+    },
+    "checkKey": {
+      "type": "If",
+      "expression": "keyHolder is KNOWN",
+      "exits": {
+        "yes": "ready",
+        "no": "requestKey",
+        "unknown": "ready"
+      }
+    },
+    "requestCounts": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "expectedGuests",
+        "tablesRequested"
+      ]
+    },
+    "requestKey": {
+      "type": "Stop_Request_Input",
+      "missing": [
+        "keyHolder"
+      ]
+    },
+    "escalateOversize": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "venue coordinator"
+    },
+    "escalateKey": {
+      "type": "Stop_Escalate",
+      "handoffTarget": "venue coordinator"
+    },
+    "ready": {
+      "type": "Stop_Ready"
+    }
+  }
+}
